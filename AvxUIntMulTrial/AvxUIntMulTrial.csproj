@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Deterministic>false</Deterministic>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);AVXUINT_MUL_TRIAL</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../AvxUInt/**/*.cs" Exclude="../AvxUInt/bin/**;../AvxUInt/obj/**" LinkBase="AvxUInt" />
+    <Compile Include="../AvxUIntMulSandbox/BlockedAvx2Multiplier.cs" LinkBase="Multiplication" />
+    <Compile Include="../AvxUIntMulSandbox/KaratsubaMultiplier.cs" LinkBase="Multiplication" />
+    <Compile Include="../AvxUIntR2/LimbArithmetic.cs" LinkBase="Multiplication" />
+  </ItemGroup>
+
+</Project>

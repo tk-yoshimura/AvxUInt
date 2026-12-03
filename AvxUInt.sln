@@ -12,6 +12,14 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AvxUIntTest", "AvxUIntTest\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AvxSandbox", "AvxSandbox\AvxSandbox.csproj", "{DCA7A1BE-CEBA-4079-9EC5-EDD814016F71}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AvxUIntMulSandbox", "AvxUIntMulSandbox\AvxUIntMulSandbox.csproj", "{B32E653D-E01A-4F71-AE08-937C9F0A83D1}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AvxUIntMulBenchmarks", "AvxUIntMulBenchmarks\AvxUIntMulBenchmarks.csproj", "{F35C74E6-FCF0-4172-9016-7B0682AE8DF4}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AvxUIntMulTrial", "AvxUIntMulTrial\AvxUIntMulTrial.csproj", "{4C27A738-14CE-49FB-8EA2-ED62AAC10AE1}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AvxUIntR2", "AvxUIntR2\AvxUIntR2.csproj", "{D7079CEB-4F81-45E6-B10A-D96EBF448536}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,6 +38,22 @@ Global
 		{DCA7A1BE-CEBA-4079-9EC5-EDD814016F71}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DCA7A1BE-CEBA-4079-9EC5-EDD814016F71}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DCA7A1BE-CEBA-4079-9EC5-EDD814016F71}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B32E653D-E01A-4F71-AE08-937C9F0A83D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B32E653D-E01A-4F71-AE08-937C9F0A83D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B32E653D-E01A-4F71-AE08-937C9F0A83D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B32E653D-E01A-4F71-AE08-937C9F0A83D1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F35C74E6-FCF0-4172-9016-7B0682AE8DF4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F35C74E6-FCF0-4172-9016-7B0682AE8DF4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F35C74E6-FCF0-4172-9016-7B0682AE8DF4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F35C74E6-FCF0-4172-9016-7B0682AE8DF4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4C27A738-14CE-49FB-8EA2-ED62AAC10AE1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4C27A738-14CE-49FB-8EA2-ED62AAC10AE1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4C27A738-14CE-49FB-8EA2-ED62AAC10AE1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4C27A738-14CE-49FB-8EA2-ED62AAC10AE1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7079CEB-4F81-45E6-B10A-D96EBF448536}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7079CEB-4F81-45E6-B10A-D96EBF448536}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7079CEB-4F81-45E6-B10A-D96EBF448536}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7079CEB-4F81-45E6-B10A-D96EBF448536}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
