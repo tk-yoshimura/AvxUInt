@@ -1,4 +1,6 @@
-﻿namespace AvxUInt {
+﻿using AvxUIntR2.UIntUtil;
+
+namespace AvxUInt {
     public sealed partial class BigUInt<N> {
 
         public static BigUInt<N> operator *(BigUInt<N> a, BigUInt<N> b) {

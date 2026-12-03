@@ -4,8 +4,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;
-using Radix2Avx2 = R2::AvxUInt.Radix2Avx2;
-using static R2::AvxUInt.Radix2Avx2;
+using Radix2Avx2 = R2::AvxUIntR2.UIntUtil.Radix2Avx2;
+using static R2::AvxUIntR2.UIntUtil.Radix2Avx2;
 
 namespace AvxUIntMulSandbox {
     internal static class AdjacentWindowTile {

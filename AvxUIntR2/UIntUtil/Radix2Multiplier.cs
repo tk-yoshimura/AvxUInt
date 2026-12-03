@@ -1,9 +1,9 @@
 using System.Buffers;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using static AvxUInt.LimbArithmetic;
+using static AvxUIntR2.UIntUtil.LimbArithmetic;
 
-namespace AvxUInt {
+namespace AvxUIntR2.UIntUtil {
     internal static class Radix2Multiplier {
         internal const int RecursionThreshold = 128;
         private const int MinimumVectorLength = 8;
@@ -20,11 +20,12 @@ namespace AvxUInt {
             where TBlock : struct, IUnbalancedBlock {
             ArgumentOutOfRangeException.ThrowIfLessThan(threshold, 2);
             if (Math.Min(left.Length, right.Length) < MinimumVectorLength) {
-                UIntUtil.Fma(destination, left, right);
+                global::AvxUInt.UIntUtil.Fma(destination, left, right);
                 return;
             }
 
-            int leftLength = (int)UIntUtil.Digits(left), rightLength = (int)UIntUtil.Digits(right);
+            int leftLength = (int)global::AvxUInt.UIntUtil.Digits(left);
+            int rightLength = (int)global::AvxUInt.UIntUtil.Digits(right);
             int shorter = Math.Min(leftLength, rightLength), longer = Math.Max(leftLength, rightLength);
             if (shorter == 0) {
                 return;
@@ -36,7 +37,7 @@ namespace AvxUInt {
 
             ReadOnlySpan<uint> a = left.AsSpan(0, leftLength), b = right.AsSpan(0, rightLength);
             if (shorter < MinimumVectorLength || HasManyZeros(a) || HasManyZeros(b)) {
-                UIntUtil.Fma(destination, left, right);
+                global::AvxUInt.UIntUtil.Fma(destination, left, right);
                 return;
             }
             if (leftLength < rightLength) {

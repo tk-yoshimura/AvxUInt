@@ -2,7 +2,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 
-namespace AvxUInt {
+namespace AvxUIntR2.UIntUtil {
     internal static class LimbArithmetic {
         internal static bool HasManyZeros(ReadOnlySpan<uint> limbs) {
             int allowance = limbs.Length / 4;

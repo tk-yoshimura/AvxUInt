@@ -3,7 +3,7 @@ extern alias R2;
 
 using System.Numerics;
 using BenchmarkDotNet.Attributes;
-using Radix2Multiplier = R2::AvxUInt.Radix2Multiplier;
+using Radix2Multiplier = R2::AvxUIntR2.UIntUtil.Radix2Multiplier;
 using ShortOperandBlock = Sandbox::AvxUIntMulSandbox.ShortOperandBlock;
 using static Sandbox::AvxUIntMulSandbox.LimbData;
 

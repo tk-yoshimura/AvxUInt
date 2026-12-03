@@ -49,10 +49,10 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = v1 / v2;
                         });
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = v1 % v2;
                         });
 
@@ -101,10 +101,10 @@ namespace AvxUIntTest {
                     normal_passes++;
                 }
                 else {
-                    Assert.ThrowsException<DivideByZeroException>(() => {
+                    Assert.ThrowsExactly<DivideByZeroException>(() => {
                         _ = v1 / v2;
                     });
-                    Assert.ThrowsException<DivideByZeroException>(() => {
+                    Assert.ThrowsExactly<DivideByZeroException>(() => {
                         _ = v1 % v2;
                     });
 
@@ -160,10 +160,10 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = v1 / v2;
                         });
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = v1 % v2;
                         });
 
@@ -220,10 +220,10 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = v1 / v2;
                         });
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = v1 % v2;
                         });
 
@@ -281,7 +281,7 @@ namespace AvxUIntTest {
                 Assert.AreEqual((uint)(expected % divisor), value % divisor, $"divisor={divisor}");
             }
             Assert.AreEqual(0u, BigUInt<Pow2.N256>.Zero % 3u);
-            Assert.ThrowsException<DivideByZeroException>(() => { _ = value % 0u; });
+            Assert.ThrowsExactly<DivideByZeroException>(() => { _ = value % 0u; });
             CollectionAssert.AreEqual(limbs, value.Value.ToArray());
         }
 

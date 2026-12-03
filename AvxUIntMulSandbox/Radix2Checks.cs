@@ -2,6 +2,8 @@ extern alias R2;
 
 using System.Numerics;
 using Radix2 = R2::AvxUInt;
+using Radix2Avx2 = R2::AvxUIntR2.UIntUtil.Radix2Avx2;
+using Radix2Multiplier = R2::AvxUIntR2.UIntUtil.Radix2Multiplier;
 using N256 = R2::AvxUInt.Pow2.N256;
 using N512 = R2::AvxUInt.Pow2.N512;
 using N1024 = R2::AvxUInt.Pow2.N1024;
@@ -10,8 +12,8 @@ using static AvxUIntMulSandbox.LimbData;
 namespace AvxUIntMulSandbox {
     internal static class Radix2Checks {
         internal static void Verify() {
-            int tiles = CheckTiles(Radix2.Radix2Avx2.AddProduct);
-            int splitTiles = CheckTiles(Radix2.Radix2Avx2.AddProductByPowerOfTwoColumns);
+            int tiles = CheckTiles(Radix2Avx2.AddProduct);
+            int splitTiles = CheckTiles(Radix2Avx2.AddProductByPowerOfTwoColumns);
             int windows = CheckAdjacentWindows();
             int products = CheckProducts();
             int unbalanced = CheckUnbalancedBlocks();
@@ -56,7 +58,7 @@ namespace AvxUIntMulSandbox {
             Random random = new(Seed);
             int checks = 0;
             foreach (int columns in new[] { 8, 16, 32, 64, 128 }) {
-                foreach (int rows in new[] { Radix2.Radix2Avx2.VectorWidth, Radix2.Radix2Avx2.Rows }) {
+                foreach (int rows in new[] { Radix2Avx2.VectorWidth, Radix2Avx2.Rows }) {
                     if (rows > columns) {
                         continue;
                     }
@@ -88,7 +90,7 @@ namespace AvxUIntMulSandbox {
                 }
                 uint[] current = (uint[])destination.Clone();
                 BigInteger expected = ToBigInteger(destination) + ToBigInteger(left) * ToBigInteger(right);
-                Radix2.Radix2Avx2.AddPowerOfTwoTile(current, padded, left.Length, right);
+                Radix2Avx2.AddPowerOfTwoTile(current, padded, left.Length, right);
                 AdjacentWindowTile.AddProduct(destination, padded, left.Length, right);
                 if (ToBigInteger(current) != expected || ToBigInteger(destination) != expected) {
                     throw new InvalidOperationException($"Adjacent-window comparison differs from BigInteger for " +
@@ -122,7 +124,7 @@ namespace AvxUIntMulSandbox {
 
                 void CheckShape() {
                     BigInteger expected = ToBigInteger(a) * ToBigInteger(b);
-                    checks += CheckProductWidths(a, b, expected, Radix2.Radix2Multiplier.Multiply);
+                    checks += CheckProductWidths(a, b, expected, Radix2Multiplier.Multiply);
                 }
             }
             return checks;
@@ -157,7 +159,7 @@ namespace AvxUIntMulSandbox {
 
                 void CheckShape() {
                     BigInteger expected = ToBigInteger(left) * ToBigInteger(right);
-                    checks += CheckProductWidths(left, right, expected, Radix2.Radix2Multiplier.Multiply);
+                    checks += CheckProductWidths(left, right, expected, Radix2Multiplier.Multiply);
                     checks += CheckProductWidths(left, right, expected, ShortOperandBlock.Multiply);
                 }
             }

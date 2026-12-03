@@ -24,11 +24,11 @@ namespace AvxUIntTest {
             CollectionAssert.AreEqual((new UInt32[length]).Select((_, idx) => idx == 2 ? 0u : ~0u).ToArray(), n3);
             CollectionAssert.AreEqual((new UInt32[length]).Select((_) => ~0u).ToArray(), n4);
 
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => {
                 UIntUtil.Zeroset(n2, 1, length);
             });
 
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => {
                 UIntUtil.Zeroset(n2, 2, length - 1);
             });
         }

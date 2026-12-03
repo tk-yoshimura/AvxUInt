@@ -4,7 +4,7 @@ extern alias R2;
 using System.Numerics;
 using BenchmarkDotNet.Attributes;
 using KaratsubaMultiplier = Sandbox::AvxUIntMulSandbox.KaratsubaMultiplier;
-using Radix2Multiplier = R2::AvxUInt.Radix2Multiplier;
+using Radix2Multiplier = R2::AvxUIntR2.UIntUtil.Radix2Multiplier;
 using static Sandbox::AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulBenchmarks {

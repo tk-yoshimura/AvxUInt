@@ -4,7 +4,7 @@ using System.Numerics;
 using System.Runtime.Intrinsics.X86;
 using AvxUInt;
 using AvxUIntMulSandbox;
-using Radix2Multiplier = R2::AvxUInt.Radix2Multiplier;
+using Radix2Multiplier = R2::AvxUIntR2.UIntUtil.Radix2Multiplier;
 using static AvxUIntMulSandbox.LimbData;
 
 if (!Avx2.IsSupported || !Lzcnt.IsSupported) {

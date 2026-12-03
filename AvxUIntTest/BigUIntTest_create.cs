@@ -5,6 +5,29 @@ namespace AvxUIntTest {
     [TestClass]
     public class CreateTests {
         [TestMethod]
+        public void InvalidWidthsFailTypeInitializationTest() {
+            var tooShort = Assert.ThrowsExactly<TypeInitializationException>(() => { _ = BigUInt<BelowMinimum>.Length; });
+            var tooLong = Assert.ThrowsExactly<TypeInitializationException>(() => { _ = BigUInt<AboveMaximum>.Length; });
+
+            Assert.IsInstanceOfType(tooShort.InnerException, typeof(ArgumentOutOfRangeException));
+            Assert.IsInstanceOfType(tooLong.InnerException, typeof(ArgumentOutOfRangeException));
+        }
+
+        [TestMethod]
+        public void ReadOnlyListConstructorRejectsMismatchedLengthTest() {
+            IReadOnlyList<uint> limbs = Array.AsReadOnly(new uint[] { 1u, 2u, 3u });
+            Assert.ThrowsExactly<ArgumentException>(() => { _ = new BigUInt<N4>(limbs); });
+        }
+
+        private readonly struct BelowMinimum : IConstant {
+            public int Value => 3;
+        }
+
+        private readonly struct AboveMaximum : IConstant {
+            public int Value => default(MaxLength).Value + 1;
+        }
+
+        [TestMethod]
         public void CreateTest() {
             UInt32[] value1 = new UInt32[] { 0x1234u, 0x5678u, 0x9ABCu, 0xDEF0u };
             UInt32[] value2 = new UInt32[] { 0x3478u, 0xFEDCu, 0x2341u, 0x6785u, 0xABC9u, 0xEF0Du };
@@ -75,39 +98,39 @@ namespace AvxUIntTest {
             UInt32[] value4 = new UInt32[] { ~0u, ~0u, ~0u, ~0u };
             UInt32[] value3 = new UInt32[] { ~0u, ~0u, ~0u, ~0u, ~0u, ~0u };
 
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 BigUInt<Pow2.N4> n = new(Array.AsReadOnly(value4), 0, carry: true);
             });
 
-            Assert.ThrowsException<ArgumentException>(() => {
+            Assert.ThrowsExactly<ArgumentException>(() => {
                 BigUInt<Pow2.N4> n = new(value1, enable_clone: true);
             });
 
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => {
                 BigUInt<Pow2.N4> n = new(value2, -1);
             });
 
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => {
                 BigUInt<Pow2.N4> n = new(value2, 0);
             });
 
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => {
                 BigUInt<Pow2.N4> n = new(value2, 1);
             });
 
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => {
                 BigUInt<Pow2.N4> n = new(value1, 2);
             });
 
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 BigUInt<Pow2.N4> n = new(Array.AsReadOnly(value3), -2, carry: true);
             });
 
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => {
                 BigUInt<Pow2.N4> n = new(Array.AsReadOnly(value3), -1, carry: true);
             });
 
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => {
                 BigUInt<Pow2.N4> n = new(Array.AsReadOnly(value4), 1, carry: true);
             });
         }

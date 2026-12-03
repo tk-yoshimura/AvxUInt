@@ -51,7 +51,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 * v2;
                         });
 
@@ -102,7 +102,7 @@ namespace AvxUIntTest {
                     normal_passes++;
                 }
                 else {
-                    Assert.ThrowsException<OverflowException>(() => {
+                    Assert.ThrowsExactly<OverflowException>(() => {
                         _ = v1 * v2;
                     });
 
@@ -160,7 +160,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 * v2;
                         });
 
@@ -219,7 +219,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 * v2;
                         });
 

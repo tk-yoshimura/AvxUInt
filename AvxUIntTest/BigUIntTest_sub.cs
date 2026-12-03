@@ -49,7 +49,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 - v2;
                         });
 
@@ -100,7 +100,7 @@ namespace AvxUIntTest {
                     normal_passes++;
                 }
                 else {
-                    Assert.ThrowsException<OverflowException>(() => {
+                    Assert.ThrowsExactly<OverflowException>(() => {
                         _ = v1 - v2;
                     });
 
@@ -156,7 +156,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 - v2;
                         });
 
@@ -213,7 +213,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 - v2;
                         });
 
@@ -236,15 +236,15 @@ namespace AvxUIntTest {
             Assert.AreEqual(1u, v3 - v1);
             Assert.AreEqual(new(Enumerable.Repeat(~0u, BigUInt<N>.Length - 1).Concat(new UInt32[] { 0u }).ToArray()), v1 - v4);
 
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 _ = v2 - v1;
             });
 
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 _ = v1 - v3;
             });
 
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 _ = v4 - v1;
             });
         }
@@ -268,7 +268,7 @@ namespace AvxUIntTest {
                     normal_passes++;
                 }
                 else {
-                    Assert.ThrowsException<OverflowException>(() => {
+                    Assert.ThrowsExactly<OverflowException>(() => {
                         _ = BigUInt<N>.Sub(v, ui, sft);
                     }, $"{sft}");
 

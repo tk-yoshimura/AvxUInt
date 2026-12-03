@@ -54,7 +54,7 @@ namespace AvxUIntTest {
                             normal_passes++;
                         }
                         else {
-                            Assert.ThrowsException<OverflowException>(() => {
+                            Assert.ThrowsExactly<OverflowException>(() => {
                                 _ = BigUInt<N>.Fma(vc, va, vb);
                             });
 
@@ -118,7 +118,7 @@ namespace AvxUIntTest {
                             normal_passes++;
                         }
                         else {
-                            Assert.ThrowsException<OverflowException>(() => {
+                            Assert.ThrowsExactly<OverflowException>(() => {
                                 _ = BigUInt<N>.Fma(vc, va, vb);
                             });
 
@@ -192,7 +192,7 @@ namespace AvxUIntTest {
                             normal_passes++;
                         }
                         else {
-                            Assert.ThrowsException<OverflowException>(() => {
+                            Assert.ThrowsExactly<OverflowException>(() => {
                                 _ = BigUInt<N>.Fms(vc, va, vb);
                             });
 
@@ -256,7 +256,7 @@ namespace AvxUIntTest {
                             normal_passes++;
                         }
                         else {
-                            Assert.ThrowsException<OverflowException>(() => {
+                            Assert.ThrowsExactly<OverflowException>(() => {
                                 _ = BigUInt<N>.Fms(vc, va, vb);
                             });
 
@@ -278,6 +278,46 @@ namespace AvxUIntTest {
             BigInteger n = (BigInteger)vc - (BigInteger)v1 * (BigInteger)v2;
 
             Assert.AreEqual(n, (BigInteger)BigUInt<N>.Fms(vc, v1, v2));
+        }
+    }
+
+    [TestClass]
+    public class FusedInPlaceTests {
+        [TestMethod]
+        public void FixedWidthOverloadsUpdateTheAccumulatorTest() {
+            const ulong wideFactor = (1ul << 32) + 3u;
+            BigUInt<N4> a = new(17u), b = new(wideFactor);
+            BigInteger wideProduct = 17 * (BigInteger)wideFactor;
+
+            Verify<N4>(c => BigUInt<N4>.Fma(c, a, b, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, b, enable_clone: false), wideProduct);
+            Verify<N4>(c => BigUInt<N4>.Fma(c, a, 3u, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, 3u, enable_clone: false), 51);
+            Verify<N4>(c => BigUInt<N4>.Fma(c, a, wideFactor, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, wideFactor, enable_clone: false), wideProduct);
+        }
+
+        [TestMethod]
+        public void ExpandedOverloadsUpdateTheAccumulatorTest() {
+            const ulong wideFactor = (1ul << 32) + 3u;
+            BigUInt<N4> a = new(17u), b = new(wideFactor);
+            BigInteger wideProduct = 17 * (BigInteger)wideFactor;
+
+            Verify<N8>(c => BigUInt<N4>.Fma<N8>(c, a, b, enable_clone: false),
+                c => BigUInt<N4>.Fms<N8>(c, a, b, enable_clone: false), wideProduct);
+            Verify<N8>(c => BigUInt<N4>.Fma<N8>(c, a, 3u, enable_clone: false),
+                c => BigUInt<N4>.Fms<N8>(c, a, 3u, enable_clone: false), 51);
+            Verify<N8>(c => BigUInt<N4>.Fma<N8>(c, a, wideFactor, enable_clone: false),
+                c => BigUInt<N4>.Fms<N8>(c, a, wideFactor, enable_clone: false), wideProduct);
+        }
+
+        private static void Verify<N>(Func<BigUInt<N>, BigUInt<N>> add, Func<BigUInt<N>, BigUInt<N>> subtract, BigInteger product)
+            where N : struct, IConstant {
+            BigUInt<N> accumulator = new(9u);
+            Assert.AreSame(accumulator, add(accumulator));
+            Assert.AreEqual(9 + product, (BigInteger)accumulator);
+            Assert.AreSame(accumulator, subtract(accumulator));
+            Assert.AreEqual(new BigInteger(9), (BigInteger)accumulator);
         }
     }
 

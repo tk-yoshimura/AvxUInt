@@ -32,7 +32,7 @@ namespace AvxUIntTest {
             {
                 BigUInt<N> v = new(1u);
 
-                Assert.ThrowsException<OverflowException>(() => {
+                Assert.ThrowsExactly<OverflowException>(() => {
                     BigUInt<N> v_sft = BigUInt<N>.LeftShift(v, BigUInt<N>.Bits, check_overflow: true);
                 });
                 Assert.AreEqual(BigUInt<N>.Zero, BigUInt<N>.LeftShift(v, BigUInt<N>.Bits, check_overflow: false));
@@ -89,7 +89,7 @@ namespace AvxUIntTest {
             {
                 BigUInt<N> v = new(0x12345678u);
 
-                Assert.ThrowsException<OverflowException>(() => {
+                Assert.ThrowsExactly<OverflowException>(() => {
                     BigUInt<N> v_sft = BigUInt<N>.LeftBlockShift(v, BigUInt<N>.Length, check_overflow: true);
                 });
 
@@ -189,6 +189,48 @@ namespace AvxUIntTest {
 
     [TestClass]
     public class ShiftTests {
+        [TestMethod]
+        public void ShiftAndMaskRespectCloneOptionTest() {
+            (string Name, ulong Input, ulong Expected, Func<BigUInt<N4>, bool, BigUInt<N4>> Apply)[] cases = [
+                ("LeftShift", 3u, 24u, (n, clone) => BigUInt<N4>.LeftShift(n, 3, enable_clone: clone)),
+                ("RightShift", 15u, 7u, (n, clone) => BigUInt<N4>.RightShift(n, 1, enable_clone: clone)),
+                ("LeftBlockShift", 3u, 3ul << 32,
+                    (n, clone) => BigUInt<N4>.LeftBlockShift(n, 1, enable_clone: clone)),
+                ("RightBlockShift", (3ul << 32) + 7u, 3u,
+                    (n, clone) => BigUInt<N4>.RightBlockShift(n, 1, enable_clone: clone)),
+                ("RightRoundShift", 15u, 8u, (n, clone) => BigUInt<N4>.RightRoundShift(n, 1, enable_clone: clone)),
+                ("RightRoundBlockShift", (3ul << 32) + (1ul << 31), 4u,
+                    (n, clone) => BigUInt<N4>.RightRoundBlockShift(n, 1, enable_clone: clone)),
+                ("ZerosetLowerBit", 15u, 8u, (n, clone) => BigUInt<N4>.ZerosetLowerBit(n, 3, enable_clone: clone)),
+            ];
+
+            foreach (var test in cases) {
+                BigUInt<N4> input = new(test.Input);
+                BigUInt<N4> expected = new(test.Expected);
+                BigUInt<N4> copy = test.Apply(input, true);
+
+                Assert.AreNotSame(input, copy, test.Name);
+                Assert.AreEqual(expected, copy, test.Name);
+                Assert.AreEqual(new BigUInt<N4>(test.Input), input, test.Name);
+
+                Assert.AreSame(input, test.Apply(input, false), test.Name);
+                Assert.AreEqual(expected, input, test.Name);
+            }
+        }
+
+        [TestMethod]
+        public void CheckedLeftShiftDistinguishesLastFittingBitFromOverflowTest() {
+            BigUInt<N4> input = new(3u);
+            int fittingShift = BigUInt<N4>.Bits - 2;
+
+            Assert.AreEqual(new BigInteger(3) << fittingShift,
+                (BigInteger)BigUInt<N4>.LeftShift(input, fittingShift, check_overflow: true));
+            Assert.ThrowsExactly<OverflowException>(() => {
+                _ = BigUInt<N4>.LeftShift(input, fittingShift + 1, check_overflow: true);
+            });
+            Assert.AreEqual(new BigUInt<N4>(3u), input);
+        }
+
         [TestMethod]
         public void LeftShiftTest() {
             ShiftTests<N4>.LeftShiftTest();

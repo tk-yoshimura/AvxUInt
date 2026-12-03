@@ -44,7 +44,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = BigUInt<N>.RoundDiv(va, vb);
                         });
 
@@ -105,7 +105,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = BigUInt<N>.RoundDiv(va, vb);
                         });
 
@@ -171,7 +171,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = BigUInt<N>.RoundDiv(va, vb);
                         });
 
@@ -232,7 +232,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = BigUInt<N>.RoundDiv(va, vb);
                         });
 

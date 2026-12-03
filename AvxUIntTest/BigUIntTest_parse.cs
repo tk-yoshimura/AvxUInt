@@ -1,5 +1,6 @@
 using AvxUInt;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Numerics;
 
 namespace AvxUIntTest {
     public static class ParseTests<N> where N : struct, IConstant {
@@ -26,7 +27,7 @@ namespace AvxUIntTest {
         }
 
         public static void ParseOverflowTest() {
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 BigUInt<N> v = BigUInt<N>.Full;
                 BigUInt<N> v2 = new(v.ToString()[..^1] + '9');
             });
@@ -36,6 +37,29 @@ namespace AvxUIntTest {
 
     [TestClass]
     public class ParseTests {
+        [TestMethod]
+        public void TryParseHandlesZeroAndDecimalChunkBoundariesTest() {
+            Assert.IsTrue(BigUInt<N4>.TryParse("0000", out BigUInt<N4> zero));
+            Assert.IsTrue(zero.IsZero);
+
+            Assert.IsTrue(BigUInt<N4>.TryParse("0001" + new string('0', 18), out BigUInt<N4> parsed));
+            Assert.AreEqual(BigInteger.Pow(10, 18), (BigInteger)parsed);
+            Assert.IsTrue(BigUInt<N4>.TryParse(BigUInt<N4>.Full.ToString(), out BigUInt<N4> full));
+            Assert.IsTrue(full.IsFull);
+        }
+
+        [TestMethod]
+        public void TryParseRejectsInvalidTextAndOverflowTest() {
+            const string overflow = "340282366920938463463374607431768211456";
+            foreach (string invalid in new[] { "", "12x", "\u0661", overflow }) {
+                Assert.IsFalse(BigUInt<N4>.TryParse(invalid, out BigUInt<N4> parsed), invalid);
+                Assert.IsTrue(parsed.IsZero, invalid);
+            }
+
+            Assert.ThrowsExactly<FormatException>(() => BigUInt<N4>.Parse("12x"));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N4>.Parse(overflow));
+        }
+
         [TestMethod]
         public void ParseTest() {
             ParseTests<N4>.ParseTest();

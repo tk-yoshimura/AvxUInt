@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;
 
-namespace AvxUInt {
+namespace AvxUIntR2.UIntUtil {
     internal static class Radix2Avx2 {
         private const int Columns = 128;
         internal const int Rows = 16;

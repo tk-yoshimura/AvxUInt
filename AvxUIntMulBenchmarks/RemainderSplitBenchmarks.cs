@@ -2,7 +2,7 @@ extern alias Sandbox;
 extern alias R2;
 
 using BenchmarkDotNet.Attributes;
-using Radix2Avx2 = R2::AvxUInt.Radix2Avx2;
+using Radix2Avx2 = R2::AvxUIntR2.UIntUtil.Radix2Avx2;
 using static Sandbox::AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulBenchmarks {

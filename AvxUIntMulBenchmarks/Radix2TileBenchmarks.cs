@@ -4,7 +4,7 @@ extern alias R2;
 using System.Numerics;
 using BenchmarkDotNet.Attributes;
 using ExistingTile = Sandbox::AvxUIntMulSandbox.BlockedAvx2Multiplier;
-using Radix2Avx2 = R2::AvxUInt.Radix2Avx2;
+using Radix2Avx2 = R2::AvxUIntR2.UIntUtil.Radix2Avx2;
 using static Sandbox::AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulBenchmarks {

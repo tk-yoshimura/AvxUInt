@@ -35,7 +35,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = BigUInt<N>.Mul<Plus2<N>>(va, vb);
                         });
 
