@@ -10,8 +10,4 @@
     <DefineConstants>$(DefineConstants);AVXUINT_R2</DefineConstants>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Compile Include="../AvxUInt/**/*.cs" Exclude="../AvxUInt/bin/**;../AvxUInt/obj/**" LinkBase="AvxUInt" />
-  </ItemGroup>
-
 </Project>

@@ -7,11 +7,25 @@ using System.Runtime.Intrinsics.X86;
 namespace AvxUInt {
     internal static class Radix2Avx2 {
         private const int Columns = 128;
-        private const int Rows = 16;
-        private const int VectorWidth = 8;
+        internal const int Rows = 16;
+        internal const int VectorWidth = 8;
 
         // The caller supplies the full-width destination. Each tile adds at its own limb offset.
         internal static void AddProduct(Span<uint> destination, ReadOnlySpan<uint> longer, ReadOnlySpan<uint> shorter) {
+            int count = longer.Length;
+            if (count > Columns || BitOperations.IsPow2(count)) {
+                AddProductByPowerOfTwoColumns(destination, longer, shorter);
+                return;
+            }
+
+            // Sharing one column block avoids overlapping work at a split inside the remainder tile.
+            Span<uint> padded = stackalloc uint[count + 2 * Rows + VectorWidth];
+            padded[..Rows].Clear();
+            AddRemainingColumns(destination, padded, longer, shorter);
+        }
+
+        internal static void AddProductByPowerOfTwoColumns(Span<uint> destination, ReadOnlySpan<uint> longer,
+            ReadOnlySpan<uint> shorter) {
             int block = 1 << BitOperations.Log2((uint)Math.Min(longer.Length, Columns));
             // Padding makes each shifted input load valid, including the final partial vector.
             Span<uint> padded = stackalloc uint[block + 2 * Rows + VectorWidth];
@@ -26,11 +40,16 @@ namespace AvxUInt {
                 }
             }
             if (offset < longer.Length) {
-                int count = longer.Length - offset;
-                longer[offset..].CopyTo(padded[Rows..]);
-                padded[(Rows + count)..].Clear();
-                AddColumnBlock(destination[offset..], padded, count, shorter, complete: false);
+                AddRemainingColumns(destination[offset..], padded, longer[offset..], shorter);
             }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void AddRemainingColumns(Span<uint> destination, Span<uint> padded,
+            ReadOnlySpan<uint> longer, ReadOnlySpan<uint> shorter) {
+            longer.CopyTo(padded[Rows..]);
+            padded[(Rows + longer.Length)..].Clear();
+            AddColumnBlock(destination, padded, longer.Length, shorter, complete: false);
         }
 
         private static void AddColumnBlock(Span<uint> destination, Span<uint> padded, int columns,
@@ -50,7 +69,7 @@ namespace AvxUInt {
             }
         }
 
-        private static void AddPowerOfTwoTile(Span<uint> destination, ReadOnlySpan<uint> padded, int columns,
+        internal static void AddPowerOfTwoTile(Span<uint> destination, ReadOnlySpan<uint> padded, int columns,
             ReadOnlySpan<uint> factors) {
             ulong high = 0, carry = 0;
             int width = columns + factors.Length;
@@ -111,7 +130,7 @@ namespace AvxUInt {
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void WriteEight(Span<uint> output, ColumnSums sums, ref ulong high, ref ulong carry) {
+        internal static void WriteEight(Span<uint> output, ColumnSums sums, ref ulong high, ref ulong carry) {
             WriteLimb(ref output[0], sums.EvenLow.GetElement(0), sums.EvenHigh.GetElement(0), ref high, ref carry);
             WriteLimb(ref output[1], sums.OddLow.GetElement(0), sums.OddHigh.GetElement(0), ref high, ref carry);
             WriteLimb(ref output[2], sums.EvenLow.GetElement(1), sums.EvenHigh.GetElement(1), ref high, ref carry);
@@ -131,7 +150,7 @@ namespace AvxUInt {
             previousHigh = high;
         }
 
-        private static void AddCarry(Span<uint> destination, ulong carry) {
+        internal static void AddCarry(Span<uint> destination, ulong carry) {
             for (int i = 0; carry != 0 && i < destination.Length; i++) {
                 ulong value = destination[i] + carry;
                 destination[i] = unchecked((uint)value);
@@ -142,7 +161,7 @@ namespace AvxUInt {
             }
         }
 
-        private readonly struct ColumnSums(Vector256<ulong> evenLow, Vector256<ulong> evenHigh,
+        internal readonly struct ColumnSums(Vector256<ulong> evenLow, Vector256<ulong> evenHigh,
             Vector256<ulong> oddLow, Vector256<ulong> oddHigh) {
             internal readonly Vector256<ulong> EvenLow = evenLow, EvenHigh = evenHigh;
             internal readonly Vector256<ulong> OddLow = oddLow, OddHigh = oddHigh;

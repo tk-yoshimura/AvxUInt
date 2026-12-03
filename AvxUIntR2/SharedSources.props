@@ -1,0 +1,7 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)BigUInt/**/*.cs" LinkBase="BigUInt" />
+    <Compile Include="$(MSBuildThisFileDirectory)Misc/**/*.cs" LinkBase="Misc" />
+    <Compile Include="$(MSBuildThisFileDirectory)Properties/AssemblyInfo.cs" Link="Properties/AssemblyInfo.cs" />
+  </ItemGroup>
+</Project>

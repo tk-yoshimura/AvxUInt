@@ -12,27 +12,46 @@ BigUInt<N4> v2 = "3402823669209384634633746074";
 BigUInt<N4> v3 = v1 + v2;
 ```
 
-## AvxUIntR2
+## Library project references
 
-`AvxUIntR2` is the .NET 8 library with radix-2 AVX2 multiplication. It exposes the same `AvxUInt` namespace and `BigUInt<N>` API. Reference `AvxUIntR2/AvxUIntR2.csproj` as the library project.
+The library projects share the `BigUInt` sources under `AvxUIntR2` and compile their own `UIntUtil` directory. Choose one `ProjectReference` in each consuming `.csproj`. Both library projects expose the `AvxUInt` namespace and the `BigUInt<N>` API.
+
+| Multiplication | Project reference |
+| --- | --- |
+| Original AVX2 | `<ProjectReference Include="../AvxUInt/AvxUInt.csproj" />` |
+| Radix-2 AVX2 with Karatsuba | `<ProjectReference Include="../AvxUIntR2/AvxUIntR2.csproj" />` |
+
+The paths are relative to the consuming project. Projects that pass `BigUInt<N>` values to each other need to reference the same library assembly. For a side-by-side comparison in one project, use project reference aliases, as in `AvxUIntMulBenchmarks`.
+
+`AvxUIntTest` references `AvxUInt` by default. Set `AvxUIntProjectReference` on the test project or command line to run the same tests against R2.
+
+```powershell
+dotnet test AvxUIntTest -c Release
+dotnet test AvxUIntTest -c Release -p:AvxUIntProjectReference=../AvxUIntR2/AvxUIntR2.csproj
+```
+
+## AvxUIntR2 benchmarks
 
 ```powershell
 dotnet build AvxUIntR2 -c Release
-dotnet run --project AvxUIntMulBenchmarks -c Release -- --verify-r2
 dotnet run --project AvxUIntMulBenchmarks -c Release -- --filter '*Radix2TileBenchmarks*' '*Radix2RecursionBenchmarks*'
+dotnet run --project AvxUIntMulBenchmarks -c Release -- --filter '*RemainderSplitBenchmarks*'
+dotnet run --project AvxUIntMulBenchmarks -c Release -- --filter '*AdjacentWindowTileBenchmarks*'
+dotnet run --project AvxUIntMulBenchmarks -c Release -- --filter '*UnbalancedBlockBenchmarks*'
 dotnet run --project AvxUIntMulBenchmarks -c Release -- --filter '*TrialApiBenchmarks*'
 ```
 
 ## Multiplication sandbox
 
-`AvxUIntMulSandbox` compiles the existing AVX2 multiplication kernel from linked source files and compares it with a scalar schoolbook implementation. Both kernels receive the same deterministic inputs and output widths. `BigInteger` checks the product and expected overflow. The baseline requires AVX2 and LZCNT.
+`AvxUIntMulSandbox` compares the linked AVX2 baseline, `AvxUIntR2`, and experimental kernels against `BigInteger` using the same deterministic inputs and output widths. Use `--verify-r2` to check the R2 tile paths, recursion, overflow, and public API directly. The sandbox requires AVX2 and LZCNT.
 
 ```powershell
 dotnet run --project AvxUIntMulSandbox -c Release
 dotnet run --project AvxUIntMulSandbox -c Release -- 64 65
+dotnet run --project AvxUIntMulSandbox -c Release -- --verify-r2
 ```
 
-The optional arguments set the input lengths in 32-bit limbs. To try another kernel, add its source under `AvxUIntMulSandbox` and register it in the `kernels` list in `Program.cs`.
+The two numeric arguments set the input lengths in 32-bit limbs. To try another kernel, add its source under `AvxUIntMulSandbox` and register it in the `kernels` list in `Program.cs`. Put adopted kernels in `AvxUIntR2` and keep their standalone correctness checks in the sandbox.
 
 ## Multiplication benchmarks
 

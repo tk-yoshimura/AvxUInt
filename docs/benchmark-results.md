@@ -4,10 +4,12 @@
 
 ## 概要
 
-30 件の CSV に 522 行の測定結果があります。
+38 件の CSV に 661 行の測定結果があります。
 
 | 測定セット | レポート | 行数 | 最大速度比 | 対象 |
 | --- | --- | ---: | ---: | --- |
+| AdjacentWindowPrototype2Repeat | [AvxUIntMulBenchmarks.AdjacentWindowTileBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/AdjacentWindowPrototype2Repeat/results/AvxUIntMulBenchmarks.AdjacentWindowTileBenchmarks-report.csv) | 18 | 1.06× | AdjacentWindowTileBenchmarks Shape=16x16 ReuseAdjacentWindow |
+| AdjacentWindowPrototype2 | [AvxUIntMulBenchmarks.AdjacentWindowTileBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/AdjacentWindowPrototype2/results/AvxUIntMulBenchmarks.AdjacentWindowTileBenchmarks-report.csv) | 18 | 1.09× | AdjacentWindowTileBenchmarks Shape=32x16 ReuseAdjacentWindow |
 | BenchmarkDotNet.Artifacts | [AvxUIntMulBenchmarks.BlockedAvx2Benchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/BenchmarkDotNet.Artifacts/results/AvxUIntMulBenchmarks.BlockedAvx2Benchmarks-report.csv) | 35 | 4.97× | BlockedAvx2Benchmarks Shape=31x17 Block64x16 |
 | BenchmarkDotNet.Artifacts | [AvxUIntMulBenchmarks.HybridKaratsubaBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/BenchmarkDotNet.Artifacts/results/AvxUIntMulBenchmarks.HybridKaratsubaBenchmarks-report.csv) | 49 | 4.43× | HybridKaratsubaBenchmarks Shape=256x256 BlockedKaratsuba128 |
 | BenchmarkDotNet.Artifacts | [AvxUIntMulBenchmarks.KaratsubaBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/BenchmarkDotNet.Artifacts/results/AvxUIntMulBenchmarks.KaratsubaBenchmarks-report.csv) | 70 | 5.60× | KaratsubaBenchmarks Lengths=4096x4096 Karatsuba64 |
@@ -21,6 +23,7 @@
 | BenchmarkDotNet.Artifacts | [AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN64_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/BenchmarkDotNet.Artifacts/results/AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN64_-report.csv) | 12 | 3.60× | TrialApiBenchmarks&lt;ApiN64&gt; Profile=Dense TrialFixedWidth |
 | BenchmarkDotNet.Artifacts | [AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN8_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/BenchmarkDotNet.Artifacts/results/AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN8_-report.csv) | 12 | 0.98× | TrialApiBenchmarks&lt;ApiN8&gt; Profile=Dense TrialFixedWidth |
 | BenchmarkDotNet.Artifacts | [BenchmarkRun-joined-2026-12-03-22-41-56-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/BenchmarkDotNet.Artifacts/results/BenchmarkRun-joined-2026-12-03-22-41-56-report.csv) | 60 | 4.13× | MultiplicationBenchmarks&lt;N16&gt; Profile=Dense ScalarKernel |
+| R2AnalysisRepeat | [AvxUIntMulBenchmarks.Radix2TileBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/R2AnalysisRepeat/results/AvxUIntMulBenchmarks.Radix2TileBenchmarks-report.csv) | 9 | — | — |
 | Radix2Api | [AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN1024_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Radix2Api/results/AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN1024_-report.csv) | 12 | 13.34× | TrialApiBenchmarks&lt;ApiN1024&gt; Profile=Dense R2FixedWidth |
 | Radix2Api | [AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN256_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Radix2Api/results/AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN256_-report.csv) | 12 | 9.38× | TrialApiBenchmarks&lt;ApiN256&gt; Profile=Dense R2FixedWidth |
 | Radix2Api | [AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN257_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Radix2Api/results/AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN257_-report.csv) | 6 | 8.97× | TrialApiBenchmarks&lt;ApiN257&gt; Profile=Dense R2Expanded |
@@ -29,6 +32,9 @@
 | Radix2Api | [AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN8_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Radix2Api/results/AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN8_-report.csv) | 6 | 3.94× | TrialApiBenchmarks&lt;ApiN8&gt; Profile=Dense R2FixedWidth |
 | Radix2Recursion | [AvxUIntMulBenchmarks.Radix2RecursionBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Radix2Recursion/results/AvxUIntMulBenchmarks.Radix2RecursionBenchmarks-report.csv) | 32 | 1.59× | Radix2RecursionBenchmarks Shape=64x64 Threshold256 |
 | Radix2TilesInitial | [AvxUIntMulBenchmarks.Radix2TileBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Radix2TilesInitial/results/AvxUIntMulBenchmarks.Radix2TileBenchmarks-report.csv) | 26 | 1.77× | Radix2TileBenchmarks Shape=129x129 Radix2 |
+| RemainderSplitPrototype1Repeat | [AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/RemainderSplitPrototype1Repeat/results/AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv) | 14 | 1.42× | RemainderSplitBenchmarks Shape=31x31 MergedColumns |
+| RemainderSplitPrototype1 | [AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/RemainderSplitPrototype1/results/AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv) | 24 | 1.31× | RemainderSplitBenchmarks Shape=31x31 MergedColumns |
+| RemainderSplitR2 | [AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/RemainderSplitR2/results/AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv) | 12 | 1.38× | RemainderSplitBenchmarks Shape=31x31 MergedColumns |
 | Stage1BaselineRepeat | [AvxUIntMulBenchmarks.MultiplicationBenchmarks_Pow2.N256_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Stage1BaselineRepeat/results/AvxUIntMulBenchmarks.MultiplicationBenchmarks_Pow2.N256_-report.csv) | 9 | 1.44× | MultiplicationBenchmarks&lt;Pow2.N256&gt; Profile=Unbalanced FixedWidthMul |
 | Stage1Repeat | [AvxUIntMulBenchmarks.MultiplicationBenchmarks_Pow2.N256_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Stage1Repeat/results/AvxUIntMulBenchmarks.MultiplicationBenchmarks_Pow2.N256_-report.csv) | 9 | 1.05× | MultiplicationBenchmarks&lt;Pow2.N256&gt; Profile=Unbalanced ExpandedMul |
 | Stage2Repeat | [AvxUIntMulBenchmarks.KaratsubaBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Stage2Repeat/results/AvxUIntMulBenchmarks.KaratsubaBenchmarks-report.csv) | 12 | 5.40× | KaratsubaBenchmarks Lengths=4096x4096 Karatsuba64 |
@@ -38,6 +44,62 @@
 | Stage3ApiFinal | [AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN8_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Stage3ApiFinal/results/AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN8_-report.csv) | 12 | 1.06× | TrialApiBenchmarks&lt;ApiN8&gt; Profile=Unbalanced TrialExpanded |
 | Stage3ApiRepeat | [AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN1024_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Stage3ApiRepeat/results/AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN1024_-report.csv) | 4 | 12.02× | TrialApiBenchmarks&lt;ApiN1024&gt; Profile=Dense TrialFixedWidth |
 | Stage3ApiRepeat | [AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN8_-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/Stage3ApiRepeat/results/AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN8_-report.csv) | 12 | 1.03× | TrialApiBenchmarks&lt;ApiN8&gt; Profile=Unbalanced TrialExpanded |
+| UnbalancedBlockPrototype3Repeat | [AvxUIntMulBenchmarks.UnbalancedBlockBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/UnbalancedBlockPrototype3Repeat/results/AvxUIntMulBenchmarks.UnbalancedBlockBenchmarks-report.csv) | 22 | 1.30× | UnbalancedBlockBenchmarks Shape=768x255 ShortOperand |
+| UnbalancedBlockPrototype3 | [AvxUIntMulBenchmarks.UnbalancedBlockBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/UnbalancedBlockPrototype3/results/AvxUIntMulBenchmarks.UnbalancedBlockBenchmarks-report.csv) | 22 | 1.31× | UnbalancedBlockBenchmarks Shape=511x255 ShortOperand |
+
+## AdjacentWindowPrototype2Repeat
+
+### AvxUIntMulBenchmarks.AdjacentWindowTileBenchmarks-report.csv
+
+[AvxUIntMulBenchmarks.AdjacentWindowTileBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/AdjacentWindowPrototype2Repeat/results/AvxUIntMulBenchmarks.AdjacentWindowTileBenchmarks-report.csv)
+
+| 計測型 | 入力 | ジョブ・環境 | カテゴリ | 実装 | 平均 (ns/op) | 中央値 (ns/op) | 標準偏差 (ns/op) | 割り当て/op | 速度比 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| AdjacentWindowTileBenchmarks | Shape=128x16 | Job-GLVMLQ .NET 8.0 X64 | — | **Current** | 520.44 | 513.96 | 21.034 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=128x16 | Job-GLVMLQ .NET 8.0 X64 | — | ReuseAdjacentWindow | 489.63 | 484.6 | 10.46 | 0 B | 1.06× |
+| AdjacentWindowTileBenchmarks | Shape=128x8 | Job-GLVMLQ .NET 8.0 X64 | — | **Current** | 324.42 | 323.48 | 2.164 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=128x8 | Job-GLVMLQ .NET 8.0 X64 | — | ReuseAdjacentWindow | 314.52 | 314.3 | 1.732 | 0 B | 1.03× |
+| AdjacentWindowTileBenchmarks | Shape=16x16 | Job-GLVMLQ .NET 8.0 X64 | — | **Current** | 104.33 | 103.96 | 1.02 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=16x16 | Job-GLVMLQ .NET 8.0 X64 | — | ReuseAdjacentWindow | 98.03 | 97.74 | 2.101 | 0 B | 1.06× |
+| AdjacentWindowTileBenchmarks | Shape=16x8 | Job-GLVMLQ .NET 8.0 X64 | — | **Current** | 63.97 | 63.38 | 1.183 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=16x8 | Job-GLVMLQ .NET 8.0 X64 | — | ReuseAdjacentWindow | 64.38 | 64.44 | 0.567 | 0 B | 0.98× |
+| AdjacentWindowTileBenchmarks | Shape=32x16 | Job-GLVMLQ .NET 8.0 X64 | — | **Current** | 163.59 | 162.86 | 4.72 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=32x16 | Job-GLVMLQ .NET 8.0 X64 | — | ReuseAdjacentWindow | 158.07 | 155.74 | 5.426 | 0 B | 1.05× |
+| AdjacentWindowTileBenchmarks | Shape=32x8 | Job-GLVMLQ .NET 8.0 X64 | — | **Current** | 101.09 | 101.05 | 1.43 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=32x8 | Job-GLVMLQ .NET 8.0 X64 | — | ReuseAdjacentWindow | 101.04 | 100.57 | 1.508 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=64x16 | Job-GLVMLQ .NET 8.0 X64 | — | **Current** | 302.98 | 283.97 | 34.119 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=64x16 | Job-GLVMLQ .NET 8.0 X64 | — | ReuseAdjacentWindow | 271.53 | 269.94 | 5.478 | 0 B | 1.05× |
+| AdjacentWindowTileBenchmarks | Shape=64x8 | Job-GLVMLQ .NET 8.0 X64 | — | **Current** | 174.42 | 174.32 | 1.356 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=64x8 | Job-GLVMLQ .NET 8.0 X64 | — | ReuseAdjacentWindow | 169.42 | 169.51 | 0.814 | 0 B | 1.03× |
+| AdjacentWindowTileBenchmarks | Shape=8x8 | Job-GLVMLQ .NET 8.0 X64 | — | **Current** | 46.65 | 46.68 | 0.239 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=8x8 | Job-GLVMLQ .NET 8.0 X64 | — | ReuseAdjacentWindow | 45.84 | 45.68 | 0.445 | 0 B | 1.02× |
+
+## AdjacentWindowPrototype2
+
+### AvxUIntMulBenchmarks.AdjacentWindowTileBenchmarks-report.csv
+
+[AvxUIntMulBenchmarks.AdjacentWindowTileBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/AdjacentWindowPrototype2/results/AvxUIntMulBenchmarks.AdjacentWindowTileBenchmarks-report.csv)
+
+| 計測型 | 入力 | ジョブ・環境 | カテゴリ | 実装 | 平均 (ns/op) | 中央値 (ns/op) | 標準偏差 (ns/op) | 割り当て/op | 速度比 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| AdjacentWindowTileBenchmarks | Shape=128x16 | Job-RIUFFU .NET 8.0 X64 | — | **Current** | 546.2 | 528.12 | 51.986 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=128x16 | Job-RIUFFU .NET 8.0 X64 | — | ReuseAdjacentWindow | 511.62 | 504.77 | 24.654 | 0 B | 1.05× |
+| AdjacentWindowTileBenchmarks | Shape=128x8 | Job-RIUFFU .NET 8.0 X64 | — | **Current** | 374.89 | 336.81 | 69.654 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=128x8 | Job-RIUFFU .NET 8.0 X64 | — | ReuseAdjacentWindow | 317.78 | 317.31 | 3.389 | 0 B | 1.06× |
+| AdjacentWindowTileBenchmarks | Shape=16x16 | Job-RIUFFU .NET 8.0 X64 | — | **Current** | 108.51 | 103.92 | 9.158 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=16x16 | Job-RIUFFU .NET 8.0 X64 | — | ReuseAdjacentWindow | 99.06 | 98.83 | 1.089 | 0 B | 1.05× |
+| AdjacentWindowTileBenchmarks | Shape=16x8 | Job-RIUFFU .NET 8.0 X64 | — | **Current** | 64.83 | 64.93 | 0.377 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=16x8 | Job-RIUFFU .NET 8.0 X64 | — | ReuseAdjacentWindow | 64.46 | 64.62 | 0.561 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=32x16 | Job-RIUFFU .NET 8.0 X64 | — | **Current** | 159.3 | 158.32 | 3.668 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=32x16 | Job-RIUFFU .NET 8.0 X64 | — | ReuseAdjacentWindow | 146.52 | 145.11 | 3.905 | 0 B | 1.09× |
+| AdjacentWindowTileBenchmarks | Shape=32x8 | Job-RIUFFU .NET 8.0 X64 | — | **Current** | 102.18 | 103.06 | 1.936 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=32x8 | Job-RIUFFU .NET 8.0 X64 | — | ReuseAdjacentWindow | 105.62 | 100.06 | 13.052 | 0 B | 1.03× |
+| AdjacentWindowTileBenchmarks | Shape=64x16 | Job-RIUFFU .NET 8.0 X64 | — | **Current** | 283.83 | 282.09 | 4.281 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=64x16 | Job-RIUFFU .NET 8.0 X64 | — | ReuseAdjacentWindow | 269.83 | 269.97 | 2.593 | 0 B | 1.04× |
+| AdjacentWindowTileBenchmarks | Shape=64x8 | Job-RIUFFU .NET 8.0 X64 | — | **Current** | 174.71 | 174.83 | 0.772 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=64x8 | Job-RIUFFU .NET 8.0 X64 | — | ReuseAdjacentWindow | 169.47 | 169.83 | 0.837 | 0 B | 1.03× |
+| AdjacentWindowTileBenchmarks | Shape=8x8 | Job-RIUFFU .NET 8.0 X64 | — | **Current** | 47.1 | 46.57 | 1.39 | 0 B | 1.00× |
+| AdjacentWindowTileBenchmarks | Shape=8x8 | Job-RIUFFU .NET 8.0 X64 | — | ReuseAdjacentWindow | 45.04 | 45.06 | 0.106 | 0 B | 1.03× |
 
 ## BenchmarkDotNet.Artifacts
 
@@ -454,6 +516,24 @@
 | MultiplicationBenchmarks&lt;N65&gt; | Profile=Sparse | Job-IKEGAB .NET 8.0 X64 | — | ExpandedMul | 1,577.73 | 1,558.92 | 54.631 | 568 B | 0.97× |
 | MultiplicationBenchmarks&lt;N65&gt; | Profile=Sparse | Job-IKEGAB .NET 8.0 X64 | — | FixedWidthMul | 1,544.19 | 1,535.14 | 22.063 | 568 B | 0.99× |
 
+## R2AnalysisRepeat
+
+### AvxUIntMulBenchmarks.Radix2TileBenchmarks-report.csv
+
+[AvxUIntMulBenchmarks.Radix2TileBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/R2AnalysisRepeat/results/AvxUIntMulBenchmarks.Radix2TileBenchmarks-report.csv)
+
+| 計測型 | 入力 | ジョブ・環境 | カテゴリ | 実装 | 平均 (ns/op) | 中央値 (ns/op) | 標準偏差 (ns/op) | 割り当て/op | 速度比 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Radix2TileBenchmarks | Shape=127x127 | Job-CRAZYZ .NET 8.0 X64 | — | Radix2 | 4,609.6 | 4,611.6 | 32.88 | 0 B | — |
+| Radix2TileBenchmarks | Shape=128x128 | Job-CRAZYZ .NET 8.0 X64 | — | Radix2 | 4,056.1 | 4,058.4 | 22.13 | 0 B | — |
+| Radix2TileBenchmarks | Shape=129x129 | Job-CRAZYZ .NET 8.0 X64 | — | Radix2 | 4,671.3 | 4,654.9 | 66.77 | 0 B | — |
+| Radix2TileBenchmarks | Shape=31x31 | Job-CRAZYZ .NET 8.0 X64 | — | Radix2 | 437.8 | 437.4 | 5.77 | 0 B | — |
+| Radix2TileBenchmarks | Shape=32x32 | Job-CRAZYZ .NET 8.0 X64 | — | Radix2 | 353.3 | 352.6 | 2.23 | 0 B | — |
+| Radix2TileBenchmarks | Shape=33x33 | Job-CRAZYZ .NET 8.0 X64 | — | Radix2 | 533.1 | 531.6 | 5.26 | 0 B | — |
+| Radix2TileBenchmarks | Shape=63x63 | Job-CRAZYZ .NET 8.0 X64 | — | Radix2 | 1,377.4 | 1,388.5 | 22.06 | 0 B | — |
+| Radix2TileBenchmarks | Shape=64x64 | Job-CRAZYZ .NET 8.0 X64 | — | Radix2 | 1,153.8 | 1,155.4 | 12.17 | 0 B | — |
+| Radix2TileBenchmarks | Shape=65x65 | Job-CRAZYZ .NET 8.0 X64 | — | Radix2 | 1,484.3 | 1,484.4 | 9.92 | 0 B | — |
+
 ## Radix2Api
 
 ### AvxUIntMulBenchmarks.TrialApiBenchmarks_ApiN1024_-report.csv
@@ -622,6 +702,83 @@
 | Radix2TileBenchmarks | Shape=8x8 | Job-DDMXBT .NET 8.0 X64 | — | **Existing** | 108.68 | 107.68 | 2.846 | 0 B | 1.00× |
 | Radix2TileBenchmarks | Shape=8x8 | Job-DDMXBT .NET 8.0 X64 | — | Radix2 | 70.53 | 70.41 | 0.254 | 0 B | 1.53× |
 
+## RemainderSplitPrototype1Repeat
+
+### AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv
+
+[AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/RemainderSplitPrototype1Repeat/results/AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv)
+
+| 計測型 | 入力 | ジョブ・環境 | カテゴリ | 実装 | 平均 (ns/op) | 中央値 (ns/op) | 標準偏差 (ns/op) | 割り当て/op | 速度比 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| RemainderSplitBenchmarks | Shape=127x127 | Job-ROCSKR .NET 8.0 X64 | — | **Current** | 4,611.1 | 4,593.5 | 43.63 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=127x127 | Job-ROCSKR .NET 8.0 X64 | — | MergedColumns | 4,214.6 | 4,212.4 | 13.37 | 0 B | 1.09× |
+| RemainderSplitBenchmarks | Shape=127x64 | Job-ROCSKR .NET 8.0 X64 | — | **Current** | 2,381.8 | 2,362.1 | 102.52 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=127x64 | Job-ROCSKR .NET 8.0 X64 | — | MergedColumns | 2,114.7 | 2,100 | 61.2 | 0 B | 1.12× |
+| RemainderSplitBenchmarks | Shape=31x31 | Job-ROCSKR .NET 8.0 X64 | — | **Current** | 478.1 | 474.6 | 8.9 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=31x31 | Job-ROCSKR .NET 8.0 X64 | — | MergedColumns | 332.8 | 333.5 | 5.09 | 0 B | 1.42× |
+| RemainderSplitBenchmarks | Shape=63x63 | Job-ROCSKR .NET 8.0 X64 | — | **Current** | 1,356.5 | 1,363 | 33.41 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=63x63 | Job-ROCSKR .NET 8.0 X64 | — | MergedColumns | 1,106.1 | 1,106.4 | 9 | 0 B | 1.23× |
+| RemainderSplitBenchmarks | Shape=64x64 | Job-ROCSKR .NET 8.0 X64 | — | **Current** | 1,113.7 | 1,108 | 22.35 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=64x64 | Job-ROCSKR .NET 8.0 X64 | — | MergedColumns | 1,105.3 | 1,105.6 | 17.32 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=65x65 | Job-ROCSKR .NET 8.0 X64 | — | **Current** | 1,477.4 | 1,472.3 | 45.27 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=65x65 | Job-ROCSKR .NET 8.0 X64 | — | MergedColumns | 1,218.9 | 1,221.2 | 18.41 | 0 B | 1.21× |
+| RemainderSplitBenchmarks | Shape=99x33 | Job-ROCSKR .NET 8.0 X64 | — | **Current** | 1,111.3 | 1,110.7 | 31.78 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=99x33 | Job-ROCSKR .NET 8.0 X64 | — | MergedColumns | 975.8 | 969.1 | 22.1 | 0 B | 1.15× |
+
+## RemainderSplitPrototype1
+
+### AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv
+
+[AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/RemainderSplitPrototype1/results/AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv)
+
+| 計測型 | 入力 | ジョブ・環境 | カテゴリ | 実装 | 平均 (ns/op) | 中央値 (ns/op) | 標準偏差 (ns/op) | 割り当て/op | 速度比 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| RemainderSplitBenchmarks | Shape=127x127 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 4,640.4 | 4,634.1 | 97.41 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=127x127 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 4,167.7 | 4,160.7 | 29.19 | 0 B | 1.11× |
+| RemainderSplitBenchmarks | Shape=127x64 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 2,295 | 2,284.8 | 36.95 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=127x64 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 2,118.4 | 2,120.2 | 25.19 | 0 B | 1.08× |
+| RemainderSplitBenchmarks | Shape=128x128 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 4,168.6 | 4,138 | 99.86 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=128x128 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 4,139.4 | 4,047.2 | 220.3 | 0 B | 1.02× |
+| RemainderSplitBenchmarks | Shape=129x129 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 4,698.2 | 4,696.6 | 31.56 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=129x129 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 4,906.4 | 4,790.6 | 288.27 | 0 B | 0.98× |
+| RemainderSplitBenchmarks | Shape=31x31 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 454 | 452 | 10.45 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=31x31 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 350.7 | 343.9 | 17.55 | 0 B | 1.31× |
+| RemainderSplitBenchmarks | Shape=32x32 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 353 | 350.8 | 8.87 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=32x32 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 351.1 | 348.9 | 11.07 | 0 B | 1.01× |
+| RemainderSplitBenchmarks | Shape=33x33 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 548.2 | 539.9 | 22.31 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=33x33 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 420.8 | 419.9 | 12.42 | 0 B | 1.29× |
+| RemainderSplitBenchmarks | Shape=63x17 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 464 | 460.4 | 9.22 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=63x17 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 426.5 | 413.7 | 28.44 | 0 B | 1.11× |
+| RemainderSplitBenchmarks | Shape=63x63 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 1,368.8 | 1,354.9 | 33.27 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=63x63 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 1,147 | 1,149.1 | 29.62 | 0 B | 1.18× |
+| RemainderSplitBenchmarks | Shape=64x64 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 1,091.3 | 1,092.4 | 9.19 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=64x64 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 1,098.9 | 1,096.4 | 14.08 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=65x65 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 1,430.3 | 1,413.7 | 36.22 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=65x65 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 1,274 | 1,286.9 | 25.37 | 0 B | 1.10× |
+| RemainderSplitBenchmarks | Shape=99x33 | Job-PKCEMB .NET 8.0 X64 | — | **Current** | 1,091.8 | 1,095.8 | 12.22 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=99x33 | Job-PKCEMB .NET 8.0 X64 | — | MergedColumns | 985.1 | 974.3 | 23.34 | 0 B | 1.12× |
+
+## RemainderSplitR2
+
+### AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv
+
+[AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/RemainderSplitR2/results/AvxUIntMulBenchmarks.RemainderSplitBenchmarks-report.csv)
+
+| 計測型 | 入力 | ジョブ・環境 | カテゴリ | 実装 | 平均 (ns/op) | 中央値 (ns/op) | 標準偏差 (ns/op) | 割り当て/op | 速度比 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| RemainderSplitBenchmarks | Shape=127x127 | Job-AMUXEK .NET 8.0 X64 | — | **Current** | 4,630.1 | 4,623.2 | 39.68 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=127x127 | Job-AMUXEK .NET 8.0 X64 | — | MergedColumns | 4,207.1 | 4,204.7 | 39.29 | 0 B | 1.10× |
+| RemainderSplitBenchmarks | Shape=128x128 | Job-AMUXEK .NET 8.0 X64 | — | **Current** | 4,078.6 | 4,077.3 | 45.97 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=128x128 | Job-AMUXEK .NET 8.0 X64 | — | MergedColumns | 4,099.1 | 4,089.1 | 27.41 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=129x129 | Job-AMUXEK .NET 8.0 X64 | — | **Current** | 4,721.1 | 4,716.8 | 48.81 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=129x129 | Job-AMUXEK .NET 8.0 X64 | — | MergedColumns | 4,719 | 4,714.6 | 46.39 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=31x31 | Job-AMUXEK .NET 8.0 X64 | — | **Current** | 479.9 | 476.2 | 9.64 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=31x31 | Job-AMUXEK .NET 8.0 X64 | — | MergedColumns | 346 | 346.1 | 4.43 | 0 B | 1.38× |
+| RemainderSplitBenchmarks | Shape=63x63 | Job-AMUXEK .NET 8.0 X64 | — | **Current** | 1,358.2 | 1,366.1 | 21.37 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=63x63 | Job-AMUXEK .NET 8.0 X64 | — | MergedColumns | 1,180.3 | 1,180.3 | 6.63 | 0 B | 1.16× |
+| RemainderSplitBenchmarks | Shape=64x64 | Job-AMUXEK .NET 8.0 X64 | — | **Current** | 1,163.4 | 1,158.4 | 22.63 | 0 B | 1.00× |
+| RemainderSplitBenchmarks | Shape=64x64 | Job-AMUXEK .NET 8.0 X64 | — | MergedColumns | 1,152.6 | 1,151.8 | 6.37 | 0 B | 1.01× |
+
 ## Stage1BaselineRepeat
 
 ### AvxUIntMulBenchmarks.MultiplicationBenchmarks_Pow2.N256_-report.csv
@@ -788,3 +945,65 @@
 | TrialApiBenchmarks&lt;ApiN8&gt; | Profile=Unbalanced | Job-XMLDBU .NET 8.0 X64 | FixedWidth | TrialFixedWidth | 97.99 | 97.65 | 1.127 | 112 B | 1.01× |
 | TrialApiBenchmarks&lt;ApiN8&gt; | Profile=Sparse | Job-XMLDBU .NET 8.0 X64 | FixedWidth | **BaselineFixedWidth** | 180.48 | 180.32 | 2.66 | 112 B | 1.00× |
 | TrialApiBenchmarks&lt;ApiN8&gt; | Profile=Sparse | Job-XMLDBU .NET 8.0 X64 | FixedWidth | TrialFixedWidth | 181.41 | 181.14 | 2.659 | 112 B | 1.00× |
+
+## UnbalancedBlockPrototype3Repeat
+
+### AvxUIntMulBenchmarks.UnbalancedBlockBenchmarks-report.csv
+
+[AvxUIntMulBenchmarks.UnbalancedBlockBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/UnbalancedBlockPrototype3Repeat/results/AvxUIntMulBenchmarks.UnbalancedBlockBenchmarks-report.csv)
+
+| 計測型 | 入力 | ジョブ・環境 | カテゴリ | 実装 | 平均 (ns/op) | 中央値 (ns/op) | 標準偏差 (ns/op) | 割り当て/op | 速度比 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| UnbalancedBlockBenchmarks | Shape=1024x1024 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 126,700 | 126,330 | 919 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1024x1024 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 126,730 | 126,510 | 1,093 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1024x255 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 69,810 | 69,750 | 405 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1024x255 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 55,530 | 55,380 | 1,016 | 1 B | 1.26× |
+| UnbalancedBlockBenchmarks | Shape=1024x256 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 51,930 | 52,110 | 1,481 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1024x256 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 51,210 | 51,090 | 1,317 | 0 B | 1.02× |
+| UnbalancedBlockBenchmarks | Shape=1024x257 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 53,540 | 53,550 | 1,104 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1024x257 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 55,990 | 55,930 | 1,536 | 1 B | 0.96× |
+| UnbalancedBlockBenchmarks | Shape=1025x257 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 54,560 | 54,660 | 842 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1025x257 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 53,720 | 53,820 | 673 | 1 B | 1.02× |
+| UnbalancedBlockBenchmarks | Shape=2048x511 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 209,170 | 209,840 | 4,000 | 2 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=2048x511 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 161,770 | 161,850 | 1,871 | 2 B | 1.30× |
+| UnbalancedBlockBenchmarks | Shape=2048x512 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 158,420 | 158,420 | 1,327 | 2 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=2048x512 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 162,120 | 161,020 | 5,088 | 2 B | 0.98× |
+| UnbalancedBlockBenchmarks | Shape=2048x513 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 162,260 | 162,400 | 3,096 | 2 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=2048x513 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 169,090 | 166,320 | 6,605 | 2 B | 0.98× |
+| UnbalancedBlockBenchmarks | Shape=511x255 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 35,300 | 35,270 | 573 | 0 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=511x255 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 27,370 | 27,420 | 708 | 0 B | 1.29× |
+| UnbalancedBlockBenchmarks | Shape=512x255 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 35,400 | 35,110 | 1,204 | 0 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=512x255 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 28,140 | 28,150 | 222 | 0 B | 1.25× |
+| UnbalancedBlockBenchmarks | Shape=768x255 | Job-TOWHZK .NET 8.0 X64 | — | **PowerOfTwo** | 52,060 | 51,700 | 1,457 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=768x255 | Job-TOWHZK .NET 8.0 X64 | — | ShortOperand | 40,140 | 39,810 | 764 | 0 B | 1.30× |
+
+## UnbalancedBlockPrototype3
+
+### AvxUIntMulBenchmarks.UnbalancedBlockBenchmarks-report.csv
+
+[AvxUIntMulBenchmarks.UnbalancedBlockBenchmarks-report.csv](../AvxUIntMulBenchmarks/bin/Release/net8.0/UnbalancedBlockPrototype3/results/AvxUIntMulBenchmarks.UnbalancedBlockBenchmarks-report.csv)
+
+| 計測型 | 入力 | ジョブ・環境 | カテゴリ | 実装 | 平均 (ns/op) | 中央値 (ns/op) | 標準偏差 (ns/op) | 割り当て/op | 速度比 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| UnbalancedBlockBenchmarks | Shape=1024x1024 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 126,570 | 126,090 | 1,552 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1024x1024 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 126,100 | 126,810 | 1,788 | 1 B | 0.99× |
+| UnbalancedBlockBenchmarks | Shape=1024x255 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 67,820 | 68,140 | 1,038 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1024x255 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 52,990 | 52,810 | 598 | 1 B | 1.29× |
+| UnbalancedBlockBenchmarks | Shape=1024x256 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 51,710 | 50,870 | 1,849 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1024x256 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 51,360 | 51,540 | 947 | 0 B | 0.99× |
+| UnbalancedBlockBenchmarks | Shape=1024x257 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 53,030 | 53,070 | 775 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1024x257 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 54,270 | 54,380 | 686 | 1 B | 0.98× |
+| UnbalancedBlockBenchmarks | Shape=1025x257 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 52,010 | 51,920 | 656 | 1 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=1025x257 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 53,890 | 53,560 | 1,125 | 1 B | 0.97× |
+| UnbalancedBlockBenchmarks | Shape=2048x511 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 207,610 | 206,200 | 4,371 | 2 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=2048x511 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 160,990 | 161,250 | 2,708 | 2 B | 1.28× |
+| UnbalancedBlockBenchmarks | Shape=2048x512 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 157,830 | 156,740 | 3,227 | 2 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=2048x512 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 155,210 | 155,220 | 1,375 | 2 B | 1.01× |
+| UnbalancedBlockBenchmarks | Shape=2048x513 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 159,170 | 158,960 | 2,361 | 2 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=2048x513 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 163,440 | 164,020 | 1,902 | 2 B | 0.97× |
+| UnbalancedBlockBenchmarks | Shape=511x255 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 35,150 | 35,060 | 430 | 0 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=511x255 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 26,790 | 26,780 | 221 | 0 B | 1.31× |
+| UnbalancedBlockBenchmarks | Shape=512x255 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 33,520 | 33,640 | 472 | 0 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=512x255 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 26,550 | 26,480 | 317 | 0 B | 1.27× |
+| UnbalancedBlockBenchmarks | Shape=768x255 | Job-KJXRTH .NET 8.0 X64 | — | **PowerOfTwo** | 51,180 | 51,030 | 1,192 | 0 B | 1.00× |
+| UnbalancedBlockBenchmarks | Shape=768x255 | Job-KJXRTH .NET 8.0 X64 | — | ShortOperand | 40,230 | 39,990 | 1,107 | 0 B | 1.28× |

@@ -8,6 +8,7 @@
     <IsPackable>false</IsPackable>
 
     <Platforms>AnyCPU</Platforms>
+    <AvxUIntProjectReference Condition="'$(AvxUIntProjectReference)' == ''">../AvxUInt/AvxUInt.csproj</AvxUIntProjectReference>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,16 +21,8 @@
     </PackageReference>
   </ItemGroup>
 
-  <ItemGroup Condition="'$(Configuration)'=='Release'">
-    <Reference Include="AvxUInt">
-      <HintPath>..\AvxUInt\bin\Release\net8.0\AvxUInt.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-
   <ItemGroup>
-    <Reference Include="AvxUInt">
-      <HintPath>..\AvxUInt\bin\Debug\net8.0\AvxUInt.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="$(AvxUIntProjectReference)" />
   </ItemGroup>
 
 </Project>

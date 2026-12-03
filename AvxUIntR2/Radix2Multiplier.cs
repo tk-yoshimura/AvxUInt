@@ -5,14 +5,19 @@ using static AvxUInt.LimbArithmetic;
 
 namespace AvxUInt {
     internal static class Radix2Multiplier {
-        private const int RecursionThreshold = 128;
+        internal const int RecursionThreshold = 128;
         private const int MinimumVectorLength = 8;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void Multiply(uint[] destination, uint[] left, uint[] right) =>
             Multiply(destination, left, right, RecursionThreshold);
 
-        internal static void Multiply(uint[] destination, uint[] left, uint[] right, int threshold) {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal static void Multiply(uint[] destination, uint[] left, uint[] right, int threshold) =>
+            Multiply<PowerOfTwoBlock>(destination, left, right, threshold);
+
+        internal static void Multiply<TBlock>(uint[] destination, uint[] left, uint[] right, int threshold)
+            where TBlock : struct, IUnbalancedBlock {
             ArgumentOutOfRangeException.ThrowIfLessThan(threshold, 2);
             if (Math.Min(left.Length, right.Length) < MinimumVectorLength) {
                 UIntUtil.Fma(destination, left, right);
@@ -39,7 +44,7 @@ namespace AvxUInt {
                 b = left.AsSpan(0, leftLength);
             }
 
-            int scratchLength = RequiredScratch(longer, shorter, threshold);
+            int scratchLength = RequiredScratch<TBlock>(longer, shorter, threshold);
             if (destination.Length >= width && scratchLength == 0) {
                 Radix2Avx2.AddProduct(destination.AsSpan(0, width), a, b);
                 return;
@@ -50,7 +55,7 @@ namespace AvxUInt {
             uint[] scratch = ArrayPool<uint>.Shared.Rent(checked(scratchLength + productWidth));
             try {
                 Span<uint> product = checkUpperLimb ? scratch.AsSpan(0, width) : destination.AsSpan(0, width);
-                WriteProduct(product, a, b, scratch.AsSpan(productWidth, scratchLength), threshold);
+                WriteProduct<TBlock>(product, a, b, scratch.AsSpan(productWidth, scratchLength), threshold);
                 if (checkUpperLimb) {
                     if (product[^1] != 0) {
                         throw new OverflowException();
@@ -63,8 +68,8 @@ namespace AvxUInt {
             }
         }
 
-        private static void WriteProduct(Span<uint> destination, ReadOnlySpan<uint> left, ReadOnlySpan<uint> right,
-            Span<uint> work, int threshold) {
+        private static void WriteProduct<TBlock>(Span<uint> destination, ReadOnlySpan<uint> left, ReadOnlySpan<uint> right,
+            Span<uint> work, int threshold) where TBlock : struct, IUnbalancedBlock {
             left = Trim(left);
             right = Trim(right);
             if (left.Length < right.Length) {
@@ -88,7 +93,7 @@ namespace AvxUInt {
 
             int split = Split(left.Length);
             if (split >= right.Length) {
-                WriteUnbalanced(destination, left, right, work, threshold);
+                WriteUnbalanced<TBlock>(destination, left, right, work, threshold);
                 return;
             }
 
@@ -97,14 +102,14 @@ namespace AvxUInt {
             Span<uint> difference = work.Slice(middle.Length, 2 * halfWidth);
             Span<uint> childWork = work[(middle.Length + difference.Length)..];
             Span<uint> low = destination[..(2 * split)], high = destination[(2 * split)..];
-            WriteProduct(low, left[..split], right[..split], childWork, threshold);
-            WriteProduct(high, left[split..], right[split..], childWork, threshold);
+            WriteProduct<TBlock>(low, left[..split], right[..split], childWork, threshold);
+            WriteProduct<TBlock>(high, left[split..], right[split..], childWork, threshold);
 
             Span<uint> leftDifference = middle[..halfWidth], rightDifference = middle.Slice(halfWidth, halfWidth);
             int sign = WriteAbsoluteDifference(leftDifference, left[split..], left[..split]) *
                 WriteAbsoluteDifference(rightDifference, right[split..], right[..split]);
             if (sign != 0) {
-                WriteProduct(difference, leftDifference, rightDifference, childWork, threshold);
+                WriteProduct<TBlock>(difference, leftDifference, rightDifference, childWork, threshold);
             }
 
             low.CopyTo(middle);
@@ -119,28 +124,29 @@ namespace AvxUInt {
             Add(destination[split..], Trim(middle));
         }
 
-        private static void WriteUnbalanced(Span<uint> destination, ReadOnlySpan<uint> left, ReadOnlySpan<uint> right,
-            Span<uint> work, int threshold) {
-            int block = PowerOfTwoAtMost(right.Length);
+        private static void WriteUnbalanced<TBlock>(Span<uint> destination, ReadOnlySpan<uint> left, ReadOnlySpan<uint> right,
+            Span<uint> work, int threshold) where TBlock : struct, IUnbalancedBlock {
+            int block = TBlock.Select(right.Length);
             Span<uint> partial = work[..(block + right.Length)];
             Span<uint> childWork = work[partial.Length..];
             destination.Clear();
             for (int offset = 0; offset < left.Length;) {
                 int count = Math.Min(block, left.Length - offset);
                 Span<uint> product = partial[..(count + right.Length)];
-                WriteProduct(product, left.Slice(offset, count), right, childWork, threshold);
+                WriteProduct<TBlock>(product, left.Slice(offset, count), right, childWork, threshold);
                 Add(destination[offset..], product);
                 offset += count;
             }
         }
 
-        private static int RequiredScratch(int longer, int shorter, int threshold) {
+        private static int RequiredScratch<TBlock>(int longer, int shorter, int threshold)
+            where TBlock : struct, IUnbalancedBlock {
             if (shorter < threshold) {
                 return 0;
             }
             int length = 0;
             if (Split(longer) >= shorter) {
-                length = PowerOfTwoAtMost(shorter) + shorter;
+                length = checked(TBlock.Select(shorter) + shorter);
                 longer = shorter;
             }
 
@@ -161,6 +167,13 @@ namespace AvxUInt {
 
         private static int HalfRoundedUp(int length) => length - length / 2;
 
-        private static int PowerOfTwoAtMost(int length) => 1 << BitOperations.Log2((uint)length);
+        internal interface IUnbalancedBlock {
+            // Return a positive block width no greater than the shorter operand.
+            static abstract int Select(int shorter);
+        }
+
+        private readonly struct PowerOfTwoBlock : IUnbalancedBlock {
+            public static int Select(int shorter) => 1 << BitOperations.Log2((uint)shorter);
+        }
     }
 }

@@ -1,11 +1,25 @@
+extern alias R2;
+
 using System.Numerics;
 using System.Runtime.Intrinsics.X86;
 using AvxUInt;
 using AvxUIntMulSandbox;
+using Radix2Multiplier = R2::AvxUInt.Radix2Multiplier;
 using static AvxUIntMulSandbox.LimbData;
+
+if (!Avx2.IsSupported || !Lzcnt.IsSupported) {
+    Console.Error.WriteLine("The baseline requires AVX2 and LZCNT.");
+    return 2;
+}
+
+if (args is ["--verify-r2"]) {
+    Radix2Checks.Verify();
+    return 0;
+}
 
 (string Name, Multiply Kernel)[] kernels = [
     ("AVX2 baseline", UIntUtil.Fma),
+    ("AvxUIntR2", Radix2Multiplier.Multiply),
     ("Scalar schoolbook", ScalarSchoolbook.Multiply),
     ("Blocked AVX2 16x4", new BlockedAvx2Multiplier(16, 4).Multiply),
     ("Blocked AVX2 32x8", new BlockedAvx2Multiplier(32, 8).Multiply),
@@ -34,16 +48,11 @@ if (args.Length != 0) {
     if (args.Length != 2 || !int.TryParse(args[0], out int leftLength) ||
         !int.TryParse(args[1], out int rightLength) || leftLength < 1 || rightLength < 1 ||
         (long)leftLength + rightLength > int.MaxValue / sizeof(uint)) {
-        Console.Error.WriteLine("Usage: AvxUIntMulSandbox [<left limbs> <right limbs>]");
+        Console.Error.WriteLine("Usage: AvxUIntMulSandbox [--verify-r2 | <left limbs> <right limbs>]");
         return 2;
     }
     sizes = [(leftLength, rightLength)];
 }
-if (!Avx2.IsSupported || !Lzcnt.IsSupported) {
-    Console.Error.WriteLine("The baseline requires AVX2 and LZCNT.");
-    return 2;
-}
-
 int checks = 0;
 foreach ((int leftLength, int rightLength) in sizes) {
     Random random = new(Seed);

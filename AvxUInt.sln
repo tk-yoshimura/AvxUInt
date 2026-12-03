@@ -6,9 +6,6 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AvxUInt", "AvxUInt\AvxUInt.csproj", "{12CCBA50-CC56-4EE6-BC5A-E9CFEB487331}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AvxUIntTest", "AvxUIntTest\AvxUIntTest.csproj", "{CB7BDD11-05E5-441C-B5A6-B0D806CF1567}"
-	ProjectSection(ProjectDependencies) = postProject
-		{12CCBA50-CC56-4EE6-BC5A-E9CFEB487331} = {12CCBA50-CC56-4EE6-BC5A-E9CFEB487331}
-	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AvxSandbox", "AvxSandbox\AvxSandbox.csproj", "{DCA7A1BE-CEBA-4079-9EC5-EDD814016F71}"
 EndProject

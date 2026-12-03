@@ -1,7 +1,10 @@
+extern alias Sandbox;
+
 using System.Runtime.Intrinsics.X86;
 using AvxUIntMulBenchmarks;
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Running;
+using Radix2Checks = Sandbox::AvxUIntMulSandbox.Radix2Checks;
 
 if (args is ["--report", .. string[] inputs]) {
     return BenchmarkMarkdownReport.Run(inputs);
