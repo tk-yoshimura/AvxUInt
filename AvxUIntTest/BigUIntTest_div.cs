@@ -267,6 +267,25 @@ namespace AvxUIntTest {
     [TestClass]
     public class DivTests {
         [TestMethod]
+        public void ScalarRemainderAtLimbBoundariesTest() {
+            uint[] limbs = new uint[256];
+            limbs[0] = uint.MaxValue;
+            limbs[127] = 0x80000000u;
+            limbs[^1] = uint.MaxValue;
+
+            BigUInt<Pow2.N256> value = new(limbs, enable_clone: true);
+            BigInteger expected = (BigInteger)limbs[0] + ((BigInteger)limbs[127] << (127 * 32)) +
+                ((BigInteger)limbs[^1] << (255 * 32));
+
+            foreach (uint divisor in new[] { 1u, 2u, 3u, 1_000_000_007u, 0x80000000u, uint.MaxValue }) {
+                Assert.AreEqual((uint)(expected % divisor), value % divisor, $"divisor={divisor}");
+            }
+            Assert.AreEqual(0u, BigUInt<Pow2.N256>.Zero % 3u);
+            Assert.ThrowsException<DivideByZeroException>(() => { _ = value % 0u; });
+            CollectionAssert.AreEqual(limbs, value.Value.ToArray());
+        }
+
+        [TestMethod]
         public void DivTest() {
             DivTests<N4>.DivTest();
             DivTests<N5>.DivTest();

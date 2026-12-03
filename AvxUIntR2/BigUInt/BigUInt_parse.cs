@@ -23,21 +23,21 @@ namespace AvxUInt {
                 throw new FormatException();
             }
 
-            s = s.TrimStart('0');
+            ReadOnlySpan<char> digits = s.AsSpan().TrimStart('0');
 
-            if (s == string.Empty) {
+            if (digits.Length == 0) {
                 return new UInt32[Length];
             }
 
             const int decimals = 9;
 
-            UInt32[] dec = new UInt32[(s.Length + decimals - 1) / decimals];
-            for (int i = 0, idx = s.Length - decimals; i < dec.Length; i++, idx -= decimals) {
+            UInt32[] dec = new UInt32[(digits.Length + decimals - 1) / decimals];
+            for (int i = 0, idx = digits.Length - decimals; i < dec.Length; i++, idx -= decimals) {
                 if (idx >= 0) {
-                    dec[i] = UInt32.Parse(s[idx..(decimals + idx)], NumberStyles.Integer, CultureInfo.InvariantCulture);
+                    dec[i] = UInt32.Parse(digits[idx..(decimals + idx)], NumberStyles.Integer, CultureInfo.InvariantCulture);
                 }
                 else {
-                    dec[i] = UInt32.Parse(s[..(decimals + idx)], NumberStyles.Integer, CultureInfo.InvariantCulture);
+                    dec[i] = UInt32.Parse(digits[..(decimals + idx)], NumberStyles.Integer, CultureInfo.InvariantCulture);
                 }
             }
 

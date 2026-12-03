@@ -11,8 +11,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="AvxUIntMulBenchmarks" />
     <ProjectReference Include="../AvxUIntR2/AvxUIntR2.csproj" Aliases="R2" />
-    <Compile Include="../AvxUIntR2/LimbArithmetic.cs" LinkBase="Multiplication" />
-    <Compile Include="../AvxUIntR2/Misc/Debug.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/Misc/Debug.cs" LinkBase="Baseline" />
     <Compile Include="../AvxUInt/UIntUtil/UIntUtil_add.cs" LinkBase="Baseline" />
     <Compile Include="../AvxUInt/UIntUtil/UIntUtil_const.cs" LinkBase="Baseline" />
     <Compile Include="../AvxUInt/UIntUtil/UIntUtil_digit.cs" LinkBase="Baseline" />

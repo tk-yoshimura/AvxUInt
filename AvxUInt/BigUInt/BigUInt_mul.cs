@@ -24,9 +24,7 @@
         public static BigUInt<N> Mul(BigUInt<N> a, BigUInt<N> b) {
             BigUInt<N> ret = Zero;
 
-#if AVXUINT_R2
-            Radix2Multiplier.Multiply(ret.value, a.value, b.value);
-#elif AVXUINT_MUL_TRIAL
+#if AVXUINT_MUL_TRIAL
             TrialMultiplication.Multiply(ret.value, a.value, b.value);
 #else
             UIntUtil.Fma(ret.value, a.value, b.value);
@@ -86,9 +84,7 @@
         public static BigUInt<M> Mul<M>(BigUInt<N> a, BigUInt<N> b) where M : struct, IConstant {
             BigUInt<M> ret = BigUInt<M>.Zero;
 
-#if AVXUINT_R2
-            Radix2Multiplier.Multiply(ret.value, a.value, b.value);
-#elif AVXUINT_MUL_TRIAL
+#if AVXUINT_MUL_TRIAL
             TrialMultiplication.Multiply(ret.value, a.value, b.value);
 #else
             UIntUtil.Fma(ret.value, a.value, b.value);

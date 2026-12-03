@@ -34,6 +34,14 @@ namespace AvxUIntTest {
     [TestClass]
     public class ToStringTests {
         [TestMethod]
+        public void ToHexcodeKeepsAllLimbsTest() {
+            BigUInt<Pow2.N4> value = new(new uint[] { 0x01234567u, 0u, 0x80000000u, uint.MaxValue }, enable_clone: false);
+
+            Assert.AreEqual("FFFFFFFF 80000000 00000000 01234567", value.ToHexcode());
+            Assert.AreEqual("00000000 00000000 00000000 00000000", BigUInt<Pow2.N4>.Zero.ToHexcode());
+        }
+
+        [TestMethod]
         public void ToStringTest() {
             ToStringTests<N4>.ToStringTest();
             ToStringTests<N5>.ToStringTest();

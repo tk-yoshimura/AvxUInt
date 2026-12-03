@@ -1,6 +1,6 @@
 using System.Buffers;
 using AvxUInt;
-using static AvxUInt.LimbArithmetic;
+using static AvxUIntMulSandbox.LimbArithmetic;
 
 namespace AvxUIntMulSandbox {
     // Sandbox instances reuse their own work buffers. The API variant rents scratch per call.

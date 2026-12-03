@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="$(AvxUIntProjectReference)" />
+    <ProjectReference Include="..\AvxUIntR2\AvxUIntR2.csproj" />
   </ItemGroup>
 
 </Project>

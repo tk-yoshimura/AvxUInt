@@ -16,7 +16,5 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyVersion("1.0.1.*")]
 [assembly: InternalsVisibleTo("AvxUIntTest")]
 
-#if AVXUINT_R2
 [assembly: InternalsVisibleTo("AvxUIntMulBenchmarks")]
 [assembly: InternalsVisibleTo("AvxUIntMulSandbox")]
-#endif

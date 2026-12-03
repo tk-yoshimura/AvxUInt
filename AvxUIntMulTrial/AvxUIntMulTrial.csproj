@@ -10,13 +10,14 @@
     <DefineConstants>$(DefineConstants);AVXUINT_MUL_TRIAL</DefineConstants>
   </PropertyGroup>
 
-  <Import Project="../AvxUIntR2/SharedSources.props" />
-
   <ItemGroup>
+    <Compile Include="../AvxUInt/BigUInt/**/*.cs" LinkBase="BigUInt" />
+    <Compile Include="../AvxUInt/Misc/**/*.cs" LinkBase="Misc" />
+    <Compile Include="../AvxUInt/Properties/AssemblyInfo.cs" Link="Properties/AssemblyInfo.cs" />
     <Compile Include="../AvxUInt/UIntUtil/**/*.cs" LinkBase="UIntUtil" />
     <Compile Include="../AvxUIntMulSandbox/BlockedAvx2Multiplier.cs" LinkBase="Multiplication" />
     <Compile Include="../AvxUIntMulSandbox/KaratsubaMultiplier.cs" LinkBase="Multiplication" />
-    <Compile Include="../AvxUIntR2/LimbArithmetic.cs" LinkBase="Multiplication" />
+    <Compile Include="../AvxUIntMulSandbox/LimbArithmetic.cs" LinkBase="Multiplication" />
   </ItemGroup>
 
 </Project>

@@ -14,7 +14,7 @@ BigUInt<N4> v3 = v1 + v2;
 
 ## Library project references
 
-The library projects share the `BigUInt` sources under `AvxUIntR2` and compile their own `UIntUtil` directory. Choose one `ProjectReference` in each consuming `.csproj`. Both library projects expose the `AvxUInt` namespace and the `BigUInt<N>` API.
+Choose one `ProjectReference` in each consuming `.csproj`. Each library builds entirely from its own project directory and exposes the `AvxUInt` namespace and the `BigUInt<N>` API.
 
 | Multiplication | Project reference |
 | --- | --- |
@@ -23,11 +23,10 @@ The library projects share the `BigUInt` sources under `AvxUIntR2` and compile t
 
 The paths are relative to the consuming project. Projects that pass `BigUInt<N>` values to each other need to reference the same library assembly. For a side-by-side comparison in one project, use project reference aliases, as in `AvxUIntMulBenchmarks`.
 
-`AvxUIntTest` references `AvxUInt` by default. Set `AvxUIntProjectReference` on the test project or command line to run the same tests against R2.
+`AvxUIntTest` references `AvxUIntR2`.
 
 ```powershell
 dotnet test AvxUIntTest -c Release
-dotnet test AvxUIntTest -c Release -p:AvxUIntProjectReference=../AvxUIntR2/AvxUIntR2.csproj
 ```
 
 ## AvxUIntR2 benchmarks
@@ -65,7 +64,7 @@ dotnet run --project AvxUIntMulBenchmarks -c Release -- --filter '*AvxUIntMulBen
 
 The Karatsuba suite compares the existing AVX2 kernel with four recursion cutoffs on dense, balanced and unbalanced inputs. It reuses output and work buffers between timed operations.
 
-The blocked kernel and hybrid Karatsuba have separate benchmark suites. The API suite compares `AvxUInt` with `AvxUIntMulTrial`, which compiles the same public API sources with the candidate multiplication path. Use `--verify-api` to check the trial API's width boundaries and concurrent calls.
+The blocked kernel and hybrid Karatsuba have separate benchmark suites. `AvxUIntMulTrial` builds the original `AvxUInt` API sources with the sandbox's trial multiplication path. Use `--verify-api` to check the trial API's width boundaries and concurrent calls.
 
 ```powershell
 dotnet run --project AvxUIntMulBenchmarks -c Release -- --filter '*BlockedAvx2Benchmarks*'

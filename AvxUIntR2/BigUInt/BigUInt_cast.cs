@@ -1,9 +1,15 @@
 ﻿using System.Numerics;
 
+using System.Runtime.InteropServices;
+
 namespace AvxUInt {
     public sealed partial class BigUInt<N> {
 
         public static implicit operator BigInteger(BigUInt<N> n) {
+            if (BitConverter.IsLittleEndian) {
+                return new BigInteger(MemoryMarshal.AsBytes(n.value.AsSpan()), isUnsigned: true, isBigEndian: false);
+            }
+
             byte[] b = new byte[Length * 4 + 1];
 
             for (int i = 0, j = 0; i < Length; i++, j += 4) {

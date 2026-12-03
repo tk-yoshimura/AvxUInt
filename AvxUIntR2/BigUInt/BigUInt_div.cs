@@ -82,7 +82,12 @@
                 return a.value[0] & (b - 1u);
             }
 
-            return DivRem(a, b).r;
+            // The previous remainder fits in one limb, so a 64-bit step is enough.
+            UInt64 remainder = 0;
+            for (int i = (int)a.Digits - 1; i >= 0; i--) {
+                remainder = ((remainder << UIntUtil.UInt32Bits) | a.value[i]) % b;
+            }
+            return (UInt32)remainder;
         }
 
         public static (BigUInt<N> q, UInt64 r) DivRem(BigUInt<N> a, UInt64 b) {

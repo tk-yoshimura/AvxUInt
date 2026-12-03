@@ -8,6 +8,10 @@ namespace AvxUInt {
         public override string ToString() {
             int bin_digits = (int)Digits, dec_digits = 0;
 
+            if (bin_digits == 0) {
+                return "0";
+            }
+
             // dec_digits <= bin_digits * digits(2^32 - 1) / digits(10^9 - 1) + 2
             UInt32[] dec = new UInt32[checked(bin_digits * 10 / 9 + 2)];
 
@@ -36,11 +40,29 @@ namespace AvxUInt {
                 }
             }
 
-            string str = string.Join(string.Empty, dec.Select((d) => $"{d:D9}").Reverse()).TrimStart('0');
+            const int chunkWidth = UIntUtil.UInt32MaxDecimalDigits;
+            int first = dec_digits - 1;
+            int leadingWidth = 1;
+            for (UInt32 leading = dec[first]; leading >= 10u; leading /= 10u) {
+                leadingWidth++;
+            }
 
-            return (str != string.Empty) ? str : "0";
+            return string.Create(first * chunkWidth + leadingWidth, (dec, first, leadingWidth), static (text, state) => {
+                state.dec[state.first].TryFormat(text[..state.leadingWidth], out _);
+                int offset = state.leadingWidth;
+                for (int i = state.first - 1; i >= 0; i--, offset += chunkWidth) {
+                    state.dec[i].TryFormat(text.Slice(offset, chunkWidth), out _, "D9");
+                }
+            });
         }
 
-        public string ToHexcode() => string.Join(' ', value.Reverse().Select((u) => $"{u:X8}"));
+        public string ToHexcode() => string.Create(Length * 9 - 1, value, static (text, limbs) => {
+            int offset = 0;
+            for (int i = limbs.Length - 1; i > 0; i--, offset += 9) {
+                limbs[i].TryFormat(text.Slice(offset, 8), out _, "X8");
+                text[offset + 8] = ' ';
+            }
+            limbs[0].TryFormat(text[offset..], out _, "X8");
+        });
     }
 }

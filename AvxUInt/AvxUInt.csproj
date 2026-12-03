@@ -10,6 +10,4 @@
     <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
-  <Import Project="../AvxUIntR2/SharedSources.props" />
-
 </Project>
