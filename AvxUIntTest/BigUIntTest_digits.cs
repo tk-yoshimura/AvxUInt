@@ -6,7 +6,7 @@ namespace AvxUIntTest {
     public class DigitsTests {
         [TestMethod]
         public void SignificantLimbScanAgreesWithBigIntegerAtEveryPositionTest() {
-            foreach (int length in new[] { 0, 1, 7, 8, 9, 31, 32, 33, 65, 257 }) {
+            foreach (int length in new[] { 0, 1, 7, 8, 9, 31, 32, 33, 39, 40, 41, 65, 72, 73, 257 }) {
                 uint[] limbs = new uint[length];
                 Assert.AreEqual(0u, UIntUtil.Digits(limbs));
                 Assert.AreEqual((uint)(length * 32), UIntUtil.LeadingZeroCount(limbs));

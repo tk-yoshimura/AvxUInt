@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 using static System.Runtime.Intrinsics.X86.Avx;
 using static System.Runtime.Intrinsics.X86.Avx2;
 
@@ -35,19 +36,65 @@ namespace AvxUInt {
             ref UInt32 low = ref MemoryMarshal.GetReference(source);
             ref UInt32 high = ref Unsafe.Add(ref low, 1);
             ref UInt32 output = ref MemoryMarshal.GetReference(destination);
-            Vector128<UInt32> rightCount = Vector128.CreateScalar((UInt32)right);
-            Vector128<UInt32> leftCount = Vector128.CreateScalar((UInt32)left);
             const int width = (int)MM256UInt32s;
 
-            int i = 0;
-            for (; i <= count - width; i += width) {
-                Vector256<UInt32> lower = Vector256.LoadUnsafe(ref low, (nuint)i);
-                Vector256<UInt32> higher = Vector256.LoadUnsafe(ref high, (nuint)i);
-                (ShiftRightLogical(lower, rightCount) | ShiftLeftLogical(higher, leftCount)).StoreUnsafe(ref output, (nuint)i);
+            if (count >= width) {
+                Vector128<UInt32> rightCount = Vector128.CreateScalar((UInt32)right);
+                Vector128<UInt32> leftCount = Vector128.CreateScalar((UInt32)left);
+                nuint last = (nuint)(count - width);
+                if (count <= 2 * width) {
+                    CombineShiftedVector(ref low, ref high, ref output, rightCount, leftCount, 0);
+                    if (last != 0) {
+                        CombineShiftedVector(ref low, ref high, ref output, rightCount, leftCount, last);
+                    }
+                    return;
+                }
+
+                nuint i = 0;
+                for (; i + 2 * width <= (nuint)count; i += 2 * width) {
+                    CombineShiftedVector(ref low, ref high, ref output, rightCount, leftCount, i);
+                    CombineShiftedVector(ref low, ref high, ref output, rightCount, leftCount, i + width);
+                }
+                if (i != (nuint)count) {
+                    if (i < last) {
+                        CombineShiftedVector(ref low, ref high, ref output, rightCount, leftCount, i);
+                    }
+                    // The output is separate from the input, so the last store can overlap the preceding one.
+                    CombineShiftedVector(ref low, ref high, ref output, rightCount, leftCount, last);
+                }
+                return;
             }
-            for (; i < count; i++) {
+
+            const int halfWidth = width / 2;
+            if (count >= halfWidth) {
+                Vector128<UInt32> rightCount = Vector128.CreateScalar((UInt32)right);
+                Vector128<UInt32> leftCount = Vector128.CreateScalar((UInt32)left);
+                CombineShiftedHalfVector(ref low, ref high, ref output, rightCount, leftCount, 0);
+                if (count > halfWidth) {
+                    CombineShiftedHalfVector(ref low, ref high, ref output, rightCount, leftCount, (nuint)(count - halfWidth));
+                }
+                return;
+            }
+
+            for (int i = 0; i < count; i++) {
                 Unsafe.Add(ref output, i) = (Unsafe.Add(ref low, i) >> right) | (Unsafe.Add(ref high, i) << left);
             }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void CombineShiftedVector(ref UInt32 low, ref UInt32 high, ref UInt32 output,
+            Vector128<UInt32> rightCount, Vector128<UInt32> leftCount, nuint offset) {
+            Vector256<UInt32> lower = Vector256.LoadUnsafe(ref low, offset);
+            Vector256<UInt32> higher = Vector256.LoadUnsafe(ref high, offset);
+            (ShiftRightLogical(lower, rightCount) | ShiftLeftLogical(higher, leftCount)).StoreUnsafe(ref output, offset);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void CombineShiftedHalfVector(ref UInt32 low, ref UInt32 high, ref UInt32 output,
+            Vector128<UInt32> rightCount, Vector128<UInt32> leftCount, nuint offset) {
+            Vector128<UInt32> lower = Vector128.LoadUnsafe(ref low, offset);
+            Vector128<UInt32> higher = Vector128.LoadUnsafe(ref high, offset);
+            (Sse2.ShiftRightLogical(lower, rightCount) | Sse2.ShiftLeftLogical(higher, leftCount)).StoreUnsafe(ref output, offset);
         }
 
 #pragma warning disable CA1857

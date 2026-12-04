@@ -249,7 +249,8 @@ namespace AvxUIntTest {
                 BigUInt<N> input = new(limbs, enable_clone: false);
                 BigInteger original = input, mask = (BigInteger.One << width) - 1;
 
-                foreach (int active in new[] { 1, 2, 7, 8, 9, 10, 32, 33, length }.Where(count => count <= length)) {
+                int[] activeWidths = [.. Enumerable.Range(1, 24), 32, 33, length];
+                foreach (int active in activeWidths.Where(count => count <= length).Distinct()) {
                     foreach (int remainder in new[] { 1, 11, 31 }) {
                         int bits = (length - active) * 32 + remainder;
                         BigUInt<N> left = input << bits, right = input >> bits;

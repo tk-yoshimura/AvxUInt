@@ -65,6 +65,24 @@ namespace AvxUIntTest {
         }
 
         [TestMethod]
+        public void ClearingInteriorLimbRangesKeepsTheSurroundingLimbsTest() {
+            foreach (int length in new[] { 0, 1, 7, 8, 9, 15, 16, 17, 31, 32, 33, 127, 128, 255, 256, 511, 512, 513 }) {
+                uint[] limbs = Enumerable.Range(1, length + 4).Select(i => (uint)i).ToArray();
+                uint[] expected = (uint[])limbs.Clone();
+                Array.Clear(expected, 2, length);
+
+                UIntUtil.Zeroset(limbs, 2, (uint)length);
+
+                CollectionAssert.AreEqual(expected, limbs, $"range length {length}");
+            }
+
+            uint[] guard = [7u];
+            UIntUtil.Zeroset(guard, uint.MaxValue, 0);
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Zeroset(guard, uint.MaxValue, 1));
+            Assert.AreEqual(7u, guard[0]);
+        }
+
+        [TestMethod]
         public void LowerVectorMaskSetsExactlyTheRequestedNumberOfLanesTest() {
             for (uint count = 0; count <= UIntUtil.MM256UInt32s; count++) {
                 Vector256<uint> mask = UIntUtil.Mask256.Lower(count);
