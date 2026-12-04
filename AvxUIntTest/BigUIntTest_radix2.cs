@@ -21,6 +21,55 @@ namespace AvxUIntTest {
         }
 
         [TestMethod]
+        public void ProductTilesAccumulateAcrossTheRowJoinBoundariesTest() {
+            (int Columns, int Rows)[] shapes = [
+                .. Enumerable.Range(16, 17).Select(rows => (28, rows)),
+                (32, 24), (32, 32), (156, 47),
+            ];
+
+            foreach ((int columns, int rows) in shapes) {
+                uint[] left = CreateLimbs(columns, uint.MaxValue);
+                uint[] right = CreateLimbs(rows, uint.MaxValue);
+                uint[] initial = CreateLimbs(columns + rows, uint.MaxValue);
+                initial[^1] = 0u;
+                left[^1] >>= 1;
+
+                AssertTileAccumulates(left, right, initial);
+            }
+        }
+
+        [TestMethod]
+        public void ProductTilesHandleAZeroBlockOnEitherSideOfARowJoinTest() {
+            const int columns = 156, rows = 47;
+            uint[] left = CreateLimbs(columns, 0xFEDCBA98u);
+            uint[] initial = CreateLimbs(columns + rows, 0x89ABCDEFu);
+            initial[^1] = 0u;
+
+            foreach ((int start, int count) in new[] { (16, 16), (32, 15) }) {
+                uint[] right = CreateLimbs(rows, 0x80000001u);
+                Array.Clear(right, start, count);
+                AssertTileAccumulates(left, right, initial);
+            }
+        }
+
+        [TestMethod]
+        public void JoinedProductTilesPropagateCarryPastTheLastLimbTest() {
+            const int columns = 28;
+            uint[] left = CreateLimbs(columns, uint.MaxValue);
+            foreach (int rows in new[] { 17, 28 }) {
+                uint[] right = CreateLimbs(rows, uint.MaxValue);
+                int width = columns + rows;
+                uint[] withSpareLimbs = CreateLimbs(width + 2, uint.MaxValue);
+                withSpareLimbs[^1] = 0u;
+                AssertTileAccumulates(left, right, withSpareLimbs);
+
+                uint[] exactWidth = CreateLimbs(width, uint.MaxValue);
+                Assert.ThrowsExactly<InvalidOperationException>(() => Radix2Avx2.AddProduct(exactWidth, left, right),
+                    $"{columns} × {rows} limbs");
+            }
+        }
+
+        [TestMethod]
         public void KaratsubaLimbArithmeticPropagatesCarryAndBorrowBeyondTheSourceTest() {
             uint[] limbs = [uint.MaxValue, uint.MaxValue, 0, 7];
             BigInteger initial = ReferenceValue(limbs);
@@ -122,6 +171,22 @@ namespace AvxUIntTest {
             Assert.AreEqual(expected, (BigInteger)BigUInt<N512>.Mul<N1024>(b, a), $"{right.Length} × {left.Length} limbs");
             Assert.AreEqual(ReferenceValue(left), (BigInteger)a);
             Assert.AreEqual(ReferenceValue(right), (BigInteger)b);
+        }
+
+        private static void AssertTileAccumulates(uint[] left, uint[] right, uint[] initial) {
+            const uint Guard = 0xA1B2C3D4u;
+            string shape = $"{left.Length} × {right.Length} limbs into {initial.Length} limbs";
+            uint[] guarded = new uint[initial.Length + 2];
+            guarded[0] = guarded[^1] = Guard;
+            Span<uint> destination = guarded.AsSpan(1, initial.Length);
+            initial.AsSpan().CopyTo(destination);
+            BigInteger expected = ReferenceValue(initial) + ReferenceValue(left) * ReferenceValue(right);
+
+            Radix2Avx2.AddProduct(destination, left, right);
+
+            Assert.AreEqual(expected, ReferenceValue(destination), shape);
+            Assert.AreEqual(Guard, guarded[0], shape);
+            Assert.AreEqual(Guard, guarded[^1], shape);
         }
 
         private static uint[] CreateLimbs(int length, uint value) {

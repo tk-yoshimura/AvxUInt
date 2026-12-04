@@ -1,6 +1,8 @@
 using AvxUInt;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
+using System.Reflection;
+using System.Runtime.Loader;
 
 namespace AvxUIntTest {
     public static class ParseTests<N> where N : struct, IConstant {
@@ -37,6 +39,30 @@ namespace AvxUIntTest {
 
     [TestClass]
     public class ParseTests {
+        [TestMethod, DoNotParallelize]
+        public void DecimalParsingWorksWithAConfiguredDefaultRegexTimeoutTest() {
+            const string timeoutKey = "REGEX_DEFAULT_MATCH_TIMEOUT";
+            object? previousTimeout = AppContext.GetData(timeoutKey);
+            AssemblyLoadContext context = new("Decimal parsing with configured regex timeout", isCollectible: true);
+            try {
+                AppContext.SetData(timeoutKey, TimeSpan.FromSeconds(10));
+
+                // A separate load initializes the generated regex with this setting even if another test already parsed.
+                Assembly library = context.LoadFromAssemblyPath(typeof(BigUInt<>).Assembly.Location);
+                Type width = library.GetType(typeof(Pow2.N4).FullName!, throwOnError: true)!;
+                Type number = library.GetType(typeof(BigUInt<>).FullName!, throwOnError: true)!.MakeGenericType(width);
+                MethodInfo parse = number.GetMethod(nameof(BigUInt<Pow2.N4>.Parse), [typeof(string)])!;
+
+                Assert.AreEqual("42", parse.Invoke(null, ["42\n"])?.ToString());
+                TargetInvocationException error = Assert.ThrowsExactly<TargetInvocationException>(() => parse.Invoke(null, ["42\n7"]));
+                Assert.IsInstanceOfType<FormatException>(error.InnerException);
+            }
+            finally {
+                context.Unload();
+                AppContext.SetData(timeoutKey, previousTimeout);
+            }
+        }
+
         [TestMethod]
         public void DecimalGrammarRejectsSignsAndEmbeddedLineEndingsTest() {
             foreach (string invalid in new[] { "+42", "-42", " 42", "42 ", "42\n7", "42\n\n", "42\r\n", "\n" }) {

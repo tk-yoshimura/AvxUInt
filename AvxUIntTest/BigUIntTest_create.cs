@@ -1,9 +1,23 @@
 using AvxUInt;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Runtime.Intrinsics.X86;
 
 namespace AvxUIntTest {
     [TestClass]
     public class CreateTests {
+        [TestMethod]
+        public void LimbArithmeticRequiresAvx2Test() {
+            uint[] limbs = [42u];
+            if (Avx2.IsSupported) {
+                Assert.AreEqual(1u, UIntUtil.Digits(limbs));
+                return;
+            }
+
+            TypeInitializationException error =
+                Assert.ThrowsExactly<TypeInitializationException>(() => UIntUtil.Digits(limbs));
+            Assert.IsInstanceOfType<PlatformNotSupportedException>(error.InnerException);
+        }
+
         [TestMethod]
         public void RandomLimbGenerationRespectsTheBitCapacityTest() {
             Random random = new(1234);

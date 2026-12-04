@@ -90,7 +90,7 @@ namespace AvxUIntMulSandbox {
                 }
                 uint[] current = (uint[])destination.Clone();
                 BigInteger expected = ToBigInteger(destination) + ToBigInteger(left) * ToBigInteger(right);
-                Radix2Avx2.AddPowerOfTwoTile(current, padded, left.Length, right);
+                Radix2Avx2.AddVectorTile(current, padded, left.Length, right);
                 AdjacentWindowTile.AddProduct(destination, padded, left.Length, right);
                 if (ToBigInteger(current) != expected || ToBigInteger(destination) != expected) {
                     throw new InvalidOperationException($"Adjacent-window comparison differs from BigInteger for " +

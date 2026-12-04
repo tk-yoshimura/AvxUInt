@@ -36,7 +36,7 @@ namespace AvxUIntMulBenchmarks {
         [Benchmark(Baseline = true)]
         public uint Current() {
             Array.Clear(destination);
-            Radix2Avx2.AddPowerOfTwoTile(destination, padded, columns, right);
+            Radix2Avx2.AddVectorTile(destination, padded, columns, right);
             return destination[0];
         }
 

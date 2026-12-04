@@ -55,13 +55,27 @@ namespace AvxUIntR2.UIntUtil {
         private static void AddColumnBlock(Span<uint> destination, Span<uint> padded, int columns,
             ReadOnlySpan<uint> shorter, bool complete) {
             for (int row = 0; row < shorter.Length; row += Rows) {
-                int count = Math.Min(Rows, shorter.Length - row);
+                int remaining = shorter.Length - row;
+                int count = Math.Min(Rows, remaining);
                 ReadOnlySpan<uint> factors = shorter.Slice(row, count);
                 if (!factors.ContainsAnyExcept(0u)) {
                     continue;
                 }
+
+                // Accumulate the last partial row block with the preceding block to write their overlap once.
+                if (remaining is > Rows and < 2 * Rows && shorter[(row + Rows)..].ContainsAnyExcept(0u)) {
+                    ReadOnlySpan<uint> joined = shorter[row..];
+                    if ((columns + remaining) % VectorWidth == 0) {
+                        AddVectorTile(destination[row..], padded, columns, joined);
+                    }
+                    else {
+                        AddRemainderTile(destination[row..], padded, columns, joined);
+                    }
+                    return;
+                }
+
                 if (complete && (count == Rows || count == VectorWidth)) {
-                    AddPowerOfTwoTile(destination[row..], padded, columns, factors);
+                    AddVectorTile(destination[row..], padded, columns, factors);
                 }
                 else {
                     AddRemainderTile(destination[row..], padded, columns, factors);
@@ -69,7 +83,8 @@ namespace AvxUIntR2.UIntUtil {
             }
         }
 
-        internal static void AddPowerOfTwoTile(Span<uint> destination, ReadOnlySpan<uint> padded, int columns,
+        // The combined column and factor count is a multiple of VectorWidth.
+        internal static void AddVectorTile(Span<uint> destination, ReadOnlySpan<uint> padded, int columns,
             ReadOnlySpan<uint> factors) {
             ulong high = 0, carry = 0;
             int width = columns + factors.Length;
@@ -113,7 +128,7 @@ namespace AvxUIntR2.UIntUtil {
             Vector256<ulong> mask = Vector256.Create((ulong)uint.MaxValue);
             ref uint source = ref MemoryMarshal.GetReference(padded);
             ref uint right = ref MemoryMarshal.GetReference(factors);
-            // Only visit factors that can contribute to at least one of the eight columns.
+            // Visit only overlapping factors, so every shifted load stays within the column padding.
             int first = Math.Max(0, offset - columns + 1);
             int end = Math.Min(factors.Length, offset + VectorWidth);
             for (int j = first; j < end; j++) {
@@ -143,7 +158,7 @@ namespace AvxUIntR2.UIntUtil {
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static void WriteLimb(ref uint destination, ulong low, ulong high, ref ulong previousHigh, ref ulong carry) {
-            // At most 16 products enter a column, each split into two 32-bit halves.
+            // At most 31 products enter a column, each split into two 32-bit halves.
             ulong value = destination + low + previousHigh + carry;
             destination = unchecked((uint)value);
             carry = value >> 32;

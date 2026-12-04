@@ -279,7 +279,7 @@ namespace AvxUIntTest {
 
         [TestMethod]
         public void ArrayDivRemAccumulatesTheQuotientAndReplacesTheDividendWithTheRemainderTest() {
-            foreach (ulong divisor in new[] { 3ul, uint.MaxValue, (1ul << 32) + 13, (1ul << 63) + 1 }) {
+            foreach (ulong divisor in new[] { 3ul, uint.MaxValue, 3ul << 32, (1ul << 32) + 13, 0x80000001ul << 32, (1ul << 63) + 1 }) {
                 BigInteger d = divisor;
                 uint[] denominator = new BigUInt<N8>(divisor).Value.ToArray();
                 foreach (BigInteger dividend in new[] { BigInteger.Zero, d - 1, d, 2 * d + 1, (d << 95) + 123 }) {
