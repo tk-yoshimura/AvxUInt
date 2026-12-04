@@ -45,8 +45,8 @@ namespace AvxUInt {
 
         private static int ConvertDecimalChunks(ReadOnlySpan<byte> bytes, Span<UInt64> dec) {
             const int blockBytes = 7, blockBits = blockBytes * 8;
-            const UInt64 radix = 1_000_000_000_000_000_000ul;
-            const UInt64 reciprocal = 1_329_227_995_784_915_872ul; // floor(2^120 / radix)
+            const UInt64 radix = 1000000000000000000ul;
+            const UInt64 reciprocal = 1329227995784915872ul; // floor(2^120 / radix)
             const UInt64 blockMask = (1ul << blockBits) - 1;
 
             int leadingOffset = (bytes.Length - 1) / blockBytes * blockBytes;

@@ -131,7 +131,7 @@ namespace AvxUIntTest {
 
         [TestMethod]
         public void ParsePreservesExistingNonDigitInputBehaviorTest() {
-            Assert.AreEqual((BigInteger)1_023_456_789, (BigInteger)BigUInt<N4>.Parse("123456789\n"));
+            Assert.AreEqual((BigInteger)1023456789, (BigInteger)BigUInt<N4>.Parse("123456789\n"));
             Assert.ThrowsExactly<FormatException>(() => BigUInt<N4>.Parse("000\n"));
             Assert.ThrowsExactly<ArgumentNullException>(() => BigUInt<N4>.Parse(null!));
         }

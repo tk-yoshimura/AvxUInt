@@ -37,7 +37,7 @@ namespace AvxUIntMulSandbox {
             nearPowerOfTwo[0] = 1u;
 
             (string Shape, uint[] Left, uint[] Right)[] cases = [
-                ("scalar", dividend, [1_000_000_007u]),
+                ("scalar", dividend, [1000000007u]),
                 ("close", larger, smaller),
                 ("smaller", [42u], shorter),
                 ("half", dividend, shorter), ("three", dividend, small),

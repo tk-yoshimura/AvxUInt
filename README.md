@@ -2,7 +2,7 @@
  AVX Accelerated BigUInt Arithmetic Implements
 
 ## Requirement
- .NET 8.0
+ .NET 10.0
 
 ## Usage
 ```csharp
@@ -73,13 +73,13 @@ dotnet run --project AvxUIntMulBenchmarks -c Release -- --filter '*TrialApiBench
 dotnet run --project AvxUIntMulBenchmarks -c Release -- --verify-api
 ```
 
-BenchmarkDotNet writes CSV and Markdown reports under `AvxUIntMulBenchmarks/bin/Release/net8.0/BenchmarkDotNet.Artifacts/results`.
+BenchmarkDotNet writes CSV and Markdown reports under `AvxUIntMulBenchmarks/bin/Release/net10.0/BenchmarkDotNet.Artifacts/results`.
 
 To regenerate [the combined Markdown report](docs/benchmark-results.md) from saved results, run:
 
 ```powershell
 dotnet run --project AvxUIntMulBenchmarks -c Release -- --report
-dotnet run --project AvxUIntMulBenchmarks -c Release -- --report AvxUIntMulBenchmarks/bin/Release/net8.0/Stage3ApiFinal
+dotnet run --project AvxUIntMulBenchmarks -c Release -- --report AvxUIntMulBenchmarks/bin/Release/net10.0/BenchmarkDotNet.Artifacts
 ```
 
 With no paths, the command reads the `results` subfolders beside the benchmark binary. Pass one or more artifact directories or CSV files to limit the report. The command groups comparisons within each CSV and writes `docs/benchmark-results.md`.

@@ -37,7 +37,7 @@ namespace AvxUInt {
 
             const int chunkWidth = UIntUtil.UInt64MaxDecimalDigits;
             const UInt64 radix = UIntUtil.UInt64MaxDecimal;
-            Span<UInt64> pairs = MemoryMarshal.Cast<UInt32, UInt64>(limbs);
+            Span<UInt64> pairs = MemoryMarshal.Cast<UInt32, UInt64>(limbs.AsSpan());
             int used = 0;
             int firstWidth = (digits.Length - 1) % chunkWidth + 1;
 

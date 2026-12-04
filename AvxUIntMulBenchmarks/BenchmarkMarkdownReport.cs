@@ -164,11 +164,11 @@ namespace AvxUIntMulBenchmarks {
                 throw new FormatException($"Unexpected time value '{value}'.");
             }
             return value[(separator + 1)..] switch {
-                "ps" => number / 1_000,
+                "ps" => number / 1000,
                 "ns" => number,
-                "us" or "μs" or "µs" => number * 1_000,
-                "ms" => number * 1_000_000,
-                "s" => number * 1_000_000_000,
+                "us" or "μs" or "µs" => number * 1000,
+                "ms" => number * 1000000,
+                "s" => number * 1000000000,
                 _ => throw new FormatException($"Unexpected time unit in '{value}'."),
             };
         }

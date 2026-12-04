@@ -71,7 +71,7 @@ AVX2 のブロック版では、同じブロック順で逐次正規化する方
 
 ### 計測の条件と採用基準
 
-1. **実行環境。** BenchmarkDotNet を使用し、`Release`、x64、`net8.0`、デバッガなしで実行する。CPU、OS、実際のランタイムと SDK、GC、Tiered Compilation・Tiered PGO、電源設定、基準と候補のコミットを記録する。手元の初回候補は Core i7-8700 で、ホストの `Avx2.IsSupported` は `true`、.NET 8.0.34 ランタイムを確認済み。ライブラリを `ProjectReference` で参照し、計測した DLL の構成も確認する。[BenchmarkDotNet の実行方法](https://benchmarkdotnet.org/HowItWorks.htm)
+1. **実行環境。** BenchmarkDotNet を使用し、`Release`、x64、`net10.0`、デバッガなしで実行する。CPU、OS、実際のランタイムと SDK、GC、Tiered Compilation・Tiered PGO、電源設定、基準と候補のコミットを記録する。初回測定には Core i7-8700 と .NET 8.0.34 を使用し、`Avx2.IsSupported` が `true` であることを確認した。ライブラリを `ProjectReference` で参照し、計測した DLL の構成も確認する。[BenchmarkDotNet の実行方法](https://benchmarkdotnet.org/HowItWorks.htm)
 2. **内部と公開 API。** 内部計測は出力と作業領域を事前確保し、積和に必要な出力初期化は各演算に含める。公開 API の計測には結果の生成、`Digits`、作業領域の確保・返却、幅の検査を含める。入力生成、`BigInteger` への変換、正解照合は計測外で行い、結果はベンチマーク側で消費する。
 3. **指標。** 平均・中央値の ns/op、ばらつき、現行比、B/op、GC 回数を記録する。環境で取得できれば命令数とキャッシュミスも測る。代表サイズでは `DisassemblyDiagnoser` で `vpmuludq`、シャッフル、ロード・ストア、スタックへの退避を確認する。プロセスを分けて再実行し、差が安定していることを確認する。[BenchmarkDotNet の Diagnosers](https://benchmarkdotnet.org/articles/configs/diagnosers.html)
 4. **採用判定。** 全ケースで正しさを確認した候補のうち、公開 API でも対象サイズ帯で測定誤差を超える改善が続き、小さい入力・疎な入力に再現性のある悪化が出ない構成を選ぶ。CPU 間で閾値が異なる場合は、代表機種で安定する保守的な初期値を選ぶ。結果は有効長と比率ごとの速度比として残す。
@@ -86,7 +86,7 @@ AVX2 のブロック版では、同じブロック順で逐次正規化する方
 
 `AvxUIntMulBenchmarks` は Sandbox の AVX2 筆算とスカラー筆算、および製品ライブラリの拡張幅 `Mul<M>` と同一幅 `Mul` を測る。入力は長い側が 16、64、65、256、1024 limb。各長さで、密な同長、短い側が 4 分の 1（端数切り捨て）の密な入力、内部の約 8 分の 7 がゼロの疎な同長を使う。すべての経路の出力幅は長い側の 2 倍。同一幅 API の入力配列もこの幅に合わせるため、上位ゼロの走査コストを含む。
 
-内部カーネルは再利用する出力配列のクリアを含み、公開 API は結果の割り当てを含む。同じ入力対を反復し、入力の生成と `BigInteger` 照合は各ケースの計測前に実行する。CSV と Markdown は `AvxUIntMulBenchmarks/bin/Release/net8.0/BenchmarkDotNet.Artifacts/results` に出力される。
+内部カーネルは再利用する出力配列のクリアを含み、公開 API は結果の割り当てを含む。同じ入力対を反復し、入力の生成と `BigInteger` 照合は各ケースの計測前に実行する。現在のプロジェクトでは CSV と Markdown を `AvxUIntMulBenchmarks/bin/Release/net10.0/BenchmarkDotNet.Artifacts/results` に出力する。
 
 ```powershell
 $env:DOTNET_TieredCompilation = '0'
@@ -224,7 +224,7 @@ Sandbox は Debug・Release で 16 実装の 16,704 件が通過した。試作 
 
 ## AvxUIntR2 の最終実装
 
-`AvxUIntR2` は独立した .NET 8 ライブラリで、既存と同じ `AvxUInt.BigUInt<N>` API を提供する。整数同士の `operator *`、`Mul`、`Mul<M>` は R2 の乗算を使う。
+`AvxUIntR2` は独立した .NET 10 ライブラリで、既存と同じ `AvxUInt.BigUInt<N>` API を提供する。整数同士の `operator *`、`Mul`、`Mul<M>` は R2 の乗算を使う。
 
 - **2 の累乗幅。** 左側を最大 128 limb の 2 の累乗幅で分割し、右側の 16 または 8 limb と組み合わせる。出力 8 limb ごとに偶数・奇数位置の部分積を `VPMULUDQ` で求める。積の上下 32 bit を別々の 64 bit レーンに足し、出力ブロックを書き込むまでレジスターに保持する。
 - **端数。** 左側の残りと右側の短いタイルは専用の経路に渡す。入力のパディングを使って有効範囲を越えずにロードし、最後の 1～7 limb は必要な出力位置だけを書き込む。各タイルの繰り上がりは後続 limb に伝える。

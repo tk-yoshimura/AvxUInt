@@ -307,7 +307,7 @@ namespace AvxUIntTest {
         [TestMethod]
         public void ScalarDivisionMatchesBigIntegerAcrossOddWidthsAndNormalizedDivisorsTest() {
             Random random = new(1709);
-            ulong[] divisors = [3u, 1_000_000_007u, uint.MaxValue, 1ul << 32, (1ul << 32) + 1, ulong.MaxValue];
+            ulong[] divisors = [3u, 1000000007u, uint.MaxValue, 1ul << 32, (1ul << 32) + 1, ulong.MaxValue];
             divisors = [.. divisors, .. Enumerable.Range(33, 31).Select(bit => (1ul << bit) | (uint)random.Next(1, int.MaxValue))];
 
             foreach (int digits in new[] { 3, 4, 7, 8, 31, 32, 33, 64, 65 }) {
@@ -377,7 +377,7 @@ namespace AvxUIntTest {
                 new(new uint[] { uint.MaxValue, 0u, 0x80000000u }, offset: 0),
                 BigUInt<Pow2.N256>.Full,
             ];
-            uint[] divisors32 = [1u, 3u, 1_000_000_007u, 0x80000000u, uint.MaxValue];
+            uint[] divisors32 = [1u, 3u, 1000000007u, 0x80000000u, uint.MaxValue];
             ulong[] divisors64 = [1ul << 32, (1ul << 32) + 1ul, 0x8000000100000001ul, ulong.MaxValue];
 
             foreach (BigUInt<Pow2.N256> input in inputs) {
@@ -496,7 +496,7 @@ namespace AvxUIntTest {
             BigInteger expected = (BigInteger)limbs[0] + ((BigInteger)limbs[127] << (127 * 32)) +
                 ((BigInteger)limbs[^1] << (255 * 32));
 
-            foreach (uint divisor in new[] { 1u, 2u, 3u, 1_000_000_007u, 0x80000000u, uint.MaxValue }) {
+            foreach (uint divisor in new[] { 1u, 2u, 3u, 1000000007u, 0x80000000u, uint.MaxValue }) {
                 Assert.AreEqual((uint)(expected % divisor), value % divisor, $"divisor={divisor}");
             }
             Assert.AreEqual(0u, BigUInt<Pow2.N256>.Zero % 3u);
