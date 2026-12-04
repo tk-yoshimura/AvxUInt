@@ -428,9 +428,61 @@ namespace AvxUIntTest {
 
                 Assert.AreEqual(quotient, (BigInteger)actual.q);
                 Assert.AreEqual(remainder, (BigInteger)actual.r);
+                Assert.AreEqual(remainder, (BigInteger)(test.Dividend % test.Divisor));
                 Assert.AreEqual(dividend, (BigInteger)test.Dividend);
                 Assert.AreEqual(divisor, (BigInteger)test.Divisor);
             }
+        }
+
+        [TestMethod]
+        public void WidePowerOfTwoDivisorsMatchBigIntegerForSameAndMixedWidthsTest() {
+            BigUInt<Pow2.N128> full = BigUInt<Pow2.N128>.Full;
+            foreach (int shift in new[] { 63, 64, 65, 95, 96, 127, 128, 255, 256, 1023 }) {
+                BigUInt<Pow2.N32> narrow = new BigUInt<Pow2.N32>(1u) << shift;
+                BigUInt<Pow2.N128> wide = narrow.Convert<Pow2.N128>();
+                BigInteger divisor = BigInteger.One << shift;
+                BigUInt<Pow2.N128>[] dividends = [BigUInt<Pow2.N128>.Zero, wide - 1u, wide, wide + 1u, full];
+
+                foreach (BigUInt<Pow2.N128> a in dividends) {
+                    BigInteger dividend = a;
+                    BigInteger quotient = BigInteger.DivRem(dividend, divisor, out BigInteger remainder);
+                    var same = BigUInt<Pow2.N128>.DivRem(a, wide);
+                    var mixed = BigUInt<Pow2.N32>.DivRem(a, narrow);
+                    string context = $"divisor 2^{shift}, dividend has {a.Digits} limbs";
+
+                    Assert.AreEqual(quotient, (BigInteger)same.q, context);
+                    Assert.AreEqual(remainder, (BigInteger)same.r, context);
+                    Assert.AreEqual(quotient, (BigInteger)mixed.q, context);
+                    Assert.AreEqual(remainder, (BigInteger)mixed.r, context);
+                    Assert.AreEqual(same.q, a / wide, context);
+                    Assert.AreEqual(same.r, a % wide, context);
+                    Assert.AreEqual(mixed.q, BigUInt<Pow2.N32>.Div(a, narrow), context);
+                    Assert.AreEqual(mixed.r, BigUInt<Pow2.N32>.Rem(a, narrow), context);
+                    Assert.AreEqual(dividend, (BigInteger)a, context);
+                }
+
+                Assert.AreEqual(divisor, (BigInteger)narrow);
+                Assert.AreEqual(divisor, (BigInteger)wide);
+            }
+        }
+
+        [TestMethod]
+        public void MixedWidthRemainderOnlyHandlesNearPowerDivisorsAndIndependentResultsTest() {
+            BigUInt<Pow2.N32> divisor = (new BigUInt<Pow2.N32>(1u) << 77) + 1u;
+            BigUInt<Pow2.N128> small = new(7u), full = BigUInt<Pow2.N128>.Full;
+            BigUInt<Pow2.N128>[] cases = [small, divisor.Convert<Pow2.N128>(), full];
+            foreach (BigUInt<Pow2.N128> dividend in cases) {
+                BigInteger reference = dividend;
+                BigInteger expected = BigInteger.DivRem(reference, divisor, out BigInteger remainder);
+                Assert.AreEqual(remainder, (BigInteger)BigUInt<Pow2.N32>.Rem(dividend, divisor));
+                Assert.AreEqual(expected, (BigInteger)BigUInt<Pow2.N32>.Div(dividend, divisor));
+                Assert.AreEqual(reference, (BigInteger)dividend);
+            }
+
+            BigUInt<Pow2.N128> sameWidth = BigUInt<Pow2.N128>.Rem(small, divisor.Convert<Pow2.N128>());
+            Assert.AreEqual(7u, sameWidth[0]);
+            BigUInt<Pow2.N128>.RightShift(sameWidth, 1, enable_clone: false);
+            Assert.AreEqual(7u, small[0]);
         }
 
         [TestMethod]

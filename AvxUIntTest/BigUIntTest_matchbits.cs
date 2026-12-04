@@ -18,6 +18,47 @@ namespace AvxUIntTest {
         }
 
         [TestMethod]
+        public void LeadingBitAndOrderingComparisonsRespectVectorAndPrefixBoundariesTest() {
+            const uint HighBit = 0x80000000u;
+            foreach (int length in new[] { 1, 2, 7, 8, 9, 31, 32, 33, 39, 40, 41, 63, 64, 65, 128, 129, 1024 }) {
+                uint[] left = new uint[length + 1], right = new uint[length + 2];
+                left.AsSpan(0, length).Fill(HighBit);
+                right.AsSpan(0, length).Fill(HighBit);
+                right[length] = uint.MaxValue;
+
+                uint prefix = (uint)length;
+                Assert.AreEqual(prefix * 32, UIntUtil.MatchBits(prefix, left, right));
+                Assert.IsTrue(UIntUtil.LessThanOrEqual(prefix, left, right));
+                Assert.IsTrue(UIntUtil.GreaterThanOrEqual(prefix, left, right));
+                Assert.AreEqual(prefix * 32, UIntUtil.MatchBits(prefix, left, left));
+
+                int[] indices = [0, length - 41, length - 40, length - 33, length - 32,
+                    length - 9, length - 8, length - 2, length - 1];
+                foreach (int index in indices.Where(i => i >= 0).Distinct()) {
+                    if (index > 0) {
+                        left[0] = 0u;
+                        right[0] = uint.MaxValue;
+                    }
+                    right[index] = HighBit - 1u;
+                    uint matching = (uint)(length - 1 - index) * 32u;
+                    string context = $"prefix {length}, differing limb {index}";
+                    Assert.AreEqual(matching, UIntUtil.MatchBits(prefix, left, right), context);
+                    Assert.AreEqual(matching, UIntUtil.MatchBits(prefix, right, left), context);
+                    Assert.IsTrue(UIntUtil.GreaterThanOrEqual(prefix, left, right), context);
+                    Assert.IsFalse(UIntUtil.LessThanOrEqual(prefix, left, right), context);
+                    Assert.IsFalse(UIntUtil.GreaterThanOrEqual(prefix, right, left), context);
+                    Assert.IsTrue(UIntUtil.LessThanOrEqual(prefix, right, left), context);
+
+                    right[index] = HighBit;
+                    left[index] = HighBit + 1u;
+                    Assert.AreEqual(matching + 31u, UIntUtil.MatchBits(prefix, left, right), context);
+
+                    left[index] = left[0] = right[0] = HighBit;
+                }
+            }
+        }
+
+        [TestMethod]
         public void MatchBitsTest() {
             Random random = new(1234);
 

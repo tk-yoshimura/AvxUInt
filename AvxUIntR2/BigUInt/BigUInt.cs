@@ -86,8 +86,13 @@ namespace AvxUInt {
         public bool IsZero => UIntUtil.IsZero((uint)Length, value);
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public static BigUInt<N> Full =>
-            new([.. Enumerable.Repeat(~0u, Length)], enable_clone: false);
+        public static BigUInt<N> Full {
+            get {
+                UInt32[] limbs = new UInt32[Length];
+                Array.Fill(limbs, UInt32.MaxValue);
+                return new(limbs, enable_clone: false);
+            }
+        }
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsFull => UIntUtil.IsFull((uint)Length, value);
 

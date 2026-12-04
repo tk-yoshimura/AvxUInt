@@ -47,17 +47,26 @@
                 (BigUInt<N> q, UInt64 r) = DivRem(a, ReadScalarDivisor(b));
                 return (q, new BigUInt<N>(r));
             }
-            return DivRemArray(a, b, digits);
+
+            int shift = GetPowerOfTwoShift(b, digits);
+            return shift >= 0 ? (a >> shift, CopyLowBits(a.value, shift)) : DivRemArray(a, b, digits);
         }
 
-        public static BigUInt<N> Div(BigUInt<N> a, BigUInt<N> b) {
+        public static BigUInt<N> Div(BigUInt<N> a, BigUInt<N> b) => Divide(a, b);
+
+        private static BigUInt<M> Divide<M>(BigUInt<M> a, BigUInt<N> b) where M : struct, IConstant {
             uint digits = b.Digits;
-            return digits <= 2 ? Div(a, ReadScalarDivisor(b)) : DivRemArray(a, b, digits).q;
+            if (digits <= 2) {
+                return BigUInt<M>.Div(a, ReadScalarDivisor(b));
+            }
+
+            int shift = GetPowerOfTwoShift(b, digits);
+            return shift >= 0 ? a >> shift : DivRemArray(a, b, digits).q;
         }
 
         public static BigUInt<N> Rem(BigUInt<N> a, BigUInt<N> b) {
             uint digits = b.Digits;
-            return digits <= 2 ? new BigUInt<N>(Rem(a, ReadScalarDivisor(b))) : DivRemArray(a, b, digits).r;
+            return digits <= 2 ? new BigUInt<N>(Rem(a, ReadScalarDivisor(b))) : RemainderArray(a, b, digits);
         }
 
         private static UInt64 ReadScalarDivisor(BigUInt<N> b) {
@@ -66,6 +75,23 @@
                 throw new DivideByZeroException();
             }
             return scalar;
+        }
+
+        private static int GetPowerOfTwoShift(BigUInt<N> divisor, uint digits) {
+            int highest = (int)digits - 1;
+            UInt32 top = divisor.value[highest];
+            if (!UIntUtil.IsPower2(top) || divisor.value.AsSpan(0, highest).ContainsAnyExcept(0u)) {
+                return -1;
+            }
+            return highest * UIntUtil.UInt32Bits + UIntUtil.Power2(top);
+        }
+
+        private static BigUInt<N> CopyLowBits(UInt32[] source, int bits) {
+            UInt32[] result = new UInt32[Length];
+            int count = bits / UIntUtil.UInt32Bits;
+            source.AsSpan(0, count).CopyTo(result);
+            result[count] = source[count] & ((1u << (bits % UIntUtil.UInt32Bits)) - 1u);
+            return new BigUInt<N>(result, enable_clone: false);
         }
 
         public static (BigUInt<N> q, UInt32 r) DivRem(BigUInt<N> a, UInt32 b) {
@@ -193,9 +219,16 @@
 
         public static (BigUInt<M> q, BigUInt<N> r) DivRem<M>(BigUInt<M> a, BigUInt<N> b) where M : struct, IConstant {
             uint digits = b.Digits;
-            if (digits <= 2 && BigUInt<M>.Length >= Length) {
-                (BigUInt<M> quotient, UInt64 remainder) = BigUInt<M>.DivRem(a, ReadScalarDivisor(b));
-                return (quotient, new BigUInt<N>(remainder));
+            if (BigUInt<M>.Length >= Length) {
+                if (digits <= 2) {
+                    (BigUInt<M> quotient, UInt64 remainder) = BigUInt<M>.DivRem(a, ReadScalarDivisor(b));
+                    return (quotient, new BigUInt<N>(remainder));
+                }
+
+                int shift = GetPowerOfTwoShift(b, digits);
+                if (shift >= 0) {
+                    return (a >> shift, CopyLowBits(a.value, shift));
+                }
             }
 
             (BigUInt<M> q, BigUInt<M> r) = DivRemArray(a, b, digits);
@@ -213,11 +246,27 @@
         }
 
         public static BigUInt<M> Div<M>(BigUInt<M> a, BigUInt<N> b) where M : struct, IConstant {
-            return DivRem(a, b).q;
+            return BigUInt<M>.Length >= Length ? Divide(a, b) : DivRem(a, b).q;
         }
 
         public static BigUInt<N> Rem<M>(BigUInt<M> a, BigUInt<N> b) where M : struct, IConstant {
-            return DivRem(a, b).r;
+            if (BigUInt<M>.Length < Length) {
+                return DivRem(a, b).r;
+            }
+
+            uint digits = b.Digits;
+            return digits <= 2 ? new BigUInt<N>(BigUInt<M>.Rem(a, ReadScalarDivisor(b))) : RemainderArray(a, b, digits);
+        }
+
+        private static BigUInt<N> RemainderArray<M>(BigUInt<M> a, BigUInt<N> b, uint digits) where M : struct, IConstant {
+            int shift = GetPowerOfTwoShift(b, digits);
+            if (shift >= 0) {
+                return CopyLowBits(a.value, shift);
+            }
+
+            UInt32[] remainder = (UInt32[])a.value.Clone();
+            UIntUtil.RemainderByLargeDivisor(remainder, b.value, digits);
+            return new BigUInt<N>(remainder.Length == Length ? remainder : remainder[..Length], enable_clone: false);
         }
 
         public static BigUInt<N> RoundDiv(BigUInt<N> a, BigUInt<N> b) {

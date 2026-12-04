@@ -45,6 +45,17 @@ namespace AvxUIntTest {
             Assert.ThrowsExactly<ArgumentException>(() => { _ = new BigUInt<N4>(limbs); });
         }
 
+        [TestMethod]
+        public void FullValuesHaveIndependentLimbBuffersTest() {
+            BigUInt<Pow2.N128> first = BigUInt<Pow2.N128>.Full, second = BigUInt<Pow2.N128>.Full;
+
+            Assert.AreSame(first, BigUInt<Pow2.N128>.LeftBlockShift(first, 1, enable_clone: false));
+            Assert.AreEqual(0u, first[0]);
+            Assert.AreEqual(uint.MaxValue, first[BigUInt<Pow2.N128>.Length - 1]);
+            Assert.IsTrue(second.IsFull);
+            Assert.IsTrue(BigUInt<Pow2.N128>.Full.IsFull);
+        }
+
         private readonly struct BelowMinimum : IConstant {
             public int Value => 3;
         }

@@ -20,6 +20,13 @@ namespace AvxUInt {
                 return;
             }
 
+            DivideByLargeDivisor(arr_q, arr_a, arr_b, digits_b);
+        }
+
+        internal static void RemainderByLargeDivisor(UInt32[] arr_a, UInt32[] arr_b, uint digits_b) =>
+            DivideByLargeDivisor(null, arr_a, arr_b, digits_b);
+
+        private static void DivideByLargeDivisor(UInt32[]? arr_q, UInt32[] arr_a, UInt32[] arr_b, uint digits_b) {
             uint digits_a = Digits(arr_a);
             if (digits_a >= digits_b) {
                 DivRem(digits_a, digits_b, arr_q, arr_a, arr_b);
@@ -27,7 +34,7 @@ namespace AvxUInt {
         }
 
         /// <summary>Operate uint32 array q += a / b, a = a % b</summary>
-        private static void DivRem(uint digits_a, uint digits_b, UInt32[] arr_q, UInt32[] arr_a, UInt32[] arr_b) {
+        private static void DivRem(uint digits_a, uint digits_b, UInt32[]? arr_q, UInt32[] arr_a, UInt32[] arr_b) {
             UInt64 numer, denom = RoundDenom(digits_b, arr_b);
             uint length = (uint)arr_a.Length;
             uint scanLength = SkipZeroVectors(length, (length - digits_a) * UInt32Bits);
@@ -59,13 +66,17 @@ namespace AvxUInt {
 
                 n <<= sft_rem;
 
-                Add(sft_block, arr_q, n);
+                if (arr_q is not null) {
+                    Add(sft_block, arr_q, n);
+                }
                 Fms(sft_block, digits_b, arr_a, arr_b, n);
             }
 
             digits_a = length - offset_r / UInt32Bits;
             if (digits_a > digits_b || ((digits_a == digits_b) && GreaterThanOrEqual(digits_a, arr_a, arr_b))) {
-                Add(arr_q, 1u);
+                if (arr_q is not null) {
+                    Add(arr_q, 1u);
+                }
                 Sub(0u, digits_b, arr_a, arr_b);
             }
         }

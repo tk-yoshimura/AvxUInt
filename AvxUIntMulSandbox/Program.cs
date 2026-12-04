@@ -24,6 +24,18 @@ if (args is ["--benchmark-remainder"] or ["--benchmark-remainder", "--spare"]) {
     RemainderTileExperiment.Benchmark(spareLimbs: args.Length == 2 ? 8 : 0);
     return 0;
 }
+if (args is ["--benchmark-comparison"]) {
+    ComparisonExperiment.Benchmark();
+    return 0;
+}
+if (args is ["--benchmark-conversion"]) {
+    ConversionExperiment.Benchmark();
+    return 0;
+}
+if (args is ["--benchmark-division"]) {
+    DivisionExperiment.Benchmark();
+    return 0;
+}
 
 (string Name, Multiply Kernel)[] kernels = [
     ("AVX2 baseline", UIntUtil.Fma),
@@ -56,7 +68,7 @@ if (args.Length != 0) {
     if (args.Length != 2 || !int.TryParse(args[0], out int leftLength) ||
         !int.TryParse(args[1], out int rightLength) || leftLength < 1 || rightLength < 1 ||
         (long)leftLength + rightLength > int.MaxValue / sizeof(uint)) {
-        Console.Error.WriteLine("Usage: AvxUIntMulSandbox [--verify-r2 | --verify-remainder | --benchmark-remainder [--spare] | <left limbs> <right limbs>]");
+        Console.Error.WriteLine("Usage: AvxUIntMulSandbox [--verify-r2 | --verify-remainder | --benchmark-remainder [--spare] | --benchmark-comparison | --benchmark-conversion | --benchmark-division | <left limbs> <right limbs>]");
         return 2;
     }
     sizes = [(leftLength, rightLength)];
