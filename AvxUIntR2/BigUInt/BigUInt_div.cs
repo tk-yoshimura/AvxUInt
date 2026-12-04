@@ -42,19 +42,30 @@
         }
 
         public static (BigUInt<N> q, BigUInt<N> r) DivRem(BigUInt<N> a, BigUInt<N> b) {
-            BigUInt<N> q = Zero, r = a.Copy();
-
-            UIntUtil.DivRem(q.value, r.value, b.value);
-
-            return (q, r);
+            uint digits = b.Digits;
+            if (digits <= 2) {
+                (BigUInt<N> q, UInt64 r) = DivRem(a, ReadScalarDivisor(b));
+                return (q, new BigUInt<N>(r));
+            }
+            return DivRemArray(a, b, digits);
         }
 
         public static BigUInt<N> Div(BigUInt<N> a, BigUInt<N> b) {
-            return DivRem(a, b).q;
+            uint digits = b.Digits;
+            return digits <= 2 ? Div(a, ReadScalarDivisor(b)) : DivRemArray(a, b, digits).q;
         }
 
         public static BigUInt<N> Rem(BigUInt<N> a, BigUInt<N> b) {
-            return DivRem(a, b).r;
+            uint digits = b.Digits;
+            return digits <= 2 ? new BigUInt<N>(Rem(a, ReadScalarDivisor(b))) : DivRemArray(a, b, digits).r;
+        }
+
+        private static UInt64 ReadScalarDivisor(BigUInt<N> b) {
+            UInt64 scalar = UIntUtil.Pack(b.value[1], b.value[0]);
+            if (scalar == 0) {
+                throw new DivideByZeroException();
+            }
+            return scalar;
         }
 
         public static (BigUInt<N> q, UInt32 r) DivRem(BigUInt<N> a, UInt32 b) {
@@ -62,8 +73,12 @@
                 return (a >> UIntUtil.Power2(b), a.value[0] & (b - 1u));
             }
 
-            BigUInt<N> q = Zero, r = a.Copy();
+            BigUInt<N> q = Zero;
+            if (b != 0u) {
+                return (q, UIntUtil.DivideByUInt32(a.value, b, q.value));
+            }
 
+            BigUInt<N> r = a.Copy();
             UIntUtil.DivRem(q.value, r.value, b);
 
             return (q, r.value[0]);
@@ -82,24 +97,19 @@
                 return a.value[0] & (b - 1u);
             }
 
-            // The previous remainder fits in one limb, so a 64-bit step is enough.
-            UInt64 remainder = 0;
-            for (int i = (int)a.Digits - 1; i >= 0; i--) {
-                remainder = ((remainder << UIntUtil.UInt32Bits) | a.value[i]) % b;
-            }
-            return (UInt32)remainder;
+            return UIntUtil.DivideByUInt32(a.value, b);
         }
 
         public static (BigUInt<N> q, UInt64 r) DivRem(BigUInt<N> a, UInt64 b) {
+            if (b <= UInt32.MaxValue) {
+                return DivRem(a, (UInt32)b);
+            }
             if (UIntUtil.IsPower2(b)) {
                 return (a >> UIntUtil.Power2(b), UIntUtil.Pack(a.value[1], a.value[0]) & (b - 1uL));
             }
 
-            BigUInt<N> q = Zero, r = a.Copy();
-
-            UIntUtil.DivRem(q.value, r.value, b);
-
-            return (q, UIntUtil.Pack(r.value[1], r.value[0]));
+            BigUInt<N> q = Zero;
+            return (q, UIntUtil.DivideByUInt64(a.value, b, q.value));
         }
 
         public static BigUInt<N> Div(BigUInt<N> a, UInt64 b) {
@@ -111,11 +121,14 @@
         }
 
         public static UInt64 Rem(BigUInt<N> a, UInt64 b) {
+            if (b <= UInt32.MaxValue) {
+                return Rem(a, (UInt32)b);
+            }
             if (UIntUtil.IsPower2(b)) {
                 return UIntUtil.Pack(a.value[1], a.value[0]) & (b - 1uL);
             }
 
-            return DivRem(a, b).r;
+            return UIntUtil.DivideByUInt64(a.value, b);
         }
 
         public static (UInt32 q, UInt32 r) DivRem(UInt32 a, BigUInt<N> b) {
@@ -179,12 +192,24 @@
         }
 
         public static (BigUInt<M> q, BigUInt<N> r) DivRem<M>(BigUInt<M> a, BigUInt<N> b) where M : struct, IConstant {
-            BigUInt<M> q = BigUInt<M>.Zero.Copy();
+            uint digits = b.Digits;
+            if (digits <= 2 && BigUInt<M>.Length >= Length) {
+                (BigUInt<M> quotient, UInt64 remainder) = BigUInt<M>.DivRem(a, ReadScalarDivisor(b));
+                return (quotient, new BigUInt<N>(remainder));
+            }
+
+            (BigUInt<M> q, BigUInt<M> r) = DivRemArray(a, b, digits);
+            return (q, new BigUInt<N>(r.value[..Length], enable_clone: false));
+        }
+
+        private static (BigUInt<M> q, BigUInt<M> r) DivRemArray<M>(BigUInt<M> a, BigUInt<N> b, uint digits)
+            where M : struct, IConstant {
+            BigUInt<M> q = BigUInt<M>.Zero;
             BigUInt<M> r = a.Copy();
 
-            UIntUtil.DivRem(q.value, r.value, b.value);
+            UIntUtil.DivRem(q.value, r.value, b.value, digits);
 
-            return (q, new BigUInt<N>(r.value[..Length], enable_clone: false));
+            return (q, r);
         }
 
         public static BigUInt<M> Div<M>(BigUInt<M> a, BigUInt<N> b) where M : struct, IConstant {

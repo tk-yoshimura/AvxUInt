@@ -1,45 +1,71 @@
 ﻿using System.Runtime.CompilerServices;
+using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 
 namespace AvxUInt {
     internal static partial class UIntUtil {
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe uint Digits(UInt32[] value) {
-            uint cnt = 0, r = (uint)value.Length;
+        public static uint Digits(UInt32[] value) => FindSignificantLength(value, value.Length);
 
-            fixed (UInt32* v0 = value) {
-                UInt32* v = v0 + r - MM256UInt32s;
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static uint FindSignificantLength(UInt32[] value, int length) {
+            if (length == 0 || value[length - 1] != 0) {
+                return (uint)length;
+            }
+            if (length >= 2 && value[length - 2] != 0) {
+                return (uint)(length - 1);
+            }
+            if (length == (int)MM256UInt32s) {
+                return SignificantLengthInVector(ref MemoryMarshal.GetArrayDataReference(value), length);
+            }
+            return ScanSignificantLength(value, length);
+        }
 
-                while (r >= MM256UInt32s) {
-                    Vector256<UInt32> x = Load(v, v0, value.Length);
-                    if (IsAllZero(x)) {
-                        cnt += MM256UInt32s;
-                        v -= MM256UInt32s;
-                        r -= MM256UInt32s;
-                    }
-                    else {
-                        uint flag = MaskNotEqual(x, Vector256<UInt32>.Zero) << ShiftIDX3;
-                        cnt += LeadingZeroCount(flag);
-                        r = 0;
-                        break;
-                    }
+        private static uint ScanSignificantLength(UInt32[] value, int length) {
+            ref UInt32 first = ref MemoryMarshal.GetArrayDataReference(value);
+            const int vectorWidth = (int)MM256UInt32s;
+
+            if (length >= vectorWidth) {
+                uint digits = SignificantLengthInVector(ref first, length);
+                if (digits != 0) {
+                    return digits;
                 }
-                if (r > 0u) {
-                    Vector256<UInt32> mask = Mask256.Lower(r);
-
-                    Vector256<UInt32> x = MaskLoad(v0, mask, v0, value.Length);
-                    if (IsAllZero(x)) {
-                        cnt += r;
-                    }
-                    else {
-                        uint flag = MaskNotEqual(x, Vector256<UInt32>.Zero) << (int)(ShiftIDX4 - r);
-                        cnt += LeadingZeroCount(flag);
-                    }
-                }
+                length -= vectorWidth;
             }
 
-            return (uint)value.Length - cnt;
+            // Skip groups of four zero vectors before locating the highest set limb.
+            while (length >= 4 * vectorWidth) {
+                Vector256<UInt32> a = Vector256.LoadUnsafe(ref first, (nuint)(length - vectorWidth));
+                Vector256<UInt32> b = Vector256.LoadUnsafe(ref first, (nuint)(length - 2 * vectorWidth));
+                Vector256<UInt32> c = Vector256.LoadUnsafe(ref first, (nuint)(length - 3 * vectorWidth));
+                Vector256<UInt32> d = Vector256.LoadUnsafe(ref first, (nuint)(length - 4 * vectorWidth));
+                if (!IsAllZero((a | b) | (c | d))) {
+                    break;
+                }
+                length -= 4 * vectorWidth;
+            }
+            while (length >= vectorWidth) {
+                uint digits = SignificantLengthInVector(ref first, length);
+                if (digits != 0) {
+                    return digits;
+                }
+                length -= vectorWidth;
+            }
+
+            while (length > 0 && value[length - 1] == 0) {
+                length--;
+            }
+            return (uint)length;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static uint SignificantLengthInVector(ref UInt32 first, int end) {
+            int offset = end - (int)MM256UInt32s;
+            Vector256<UInt32> block = Vector256.LoadUnsafe(ref first, (nuint)offset);
+            uint mask = Vector256.Equals(block, Vector256<UInt32>.Zero).ExtractMostSignificantBits() ^ ((1u << (int)MM256UInt32s) - 1u);
+            return mask == 0 ? 0u : (uint)(offset + BitOperations.Log2(mask) + 1);
         }
     }
 }

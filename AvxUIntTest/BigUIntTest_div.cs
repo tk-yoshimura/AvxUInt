@@ -267,6 +267,174 @@ namespace AvxUIntTest {
     [TestClass]
     public class DivTests {
         [TestMethod]
+        public void BuiltInDividendDivRemHandlesBothSmallerAndLargerDivisorsTest() {
+            BigUInt<N4> three = new(3u), twoLimbs = new(1ul << 32), threeLimbs = new(new uint[] { 0, 0, 1 }, offset: 0);
+            Assert.AreEqual((3u, 1u), BigUInt<N4>.DivRem(10u, three));
+            Assert.AreEqual((0u, uint.MaxValue), BigUInt<N4>.DivRem(uint.MaxValue, twoLimbs));
+            Assert.AreEqual((1ul, (ulong)uint.MaxValue), BigUInt<N4>.DivRem((1ul << 33) - 1, twoLimbs));
+            Assert.AreEqual((0ul, ulong.MaxValue), BigUInt<N4>.DivRem(ulong.MaxValue, threeLimbs));
+            Assert.ThrowsExactly<DivideByZeroException>(() => BigUInt<N4>.DivRem(10u, BigUInt<N4>.Zero));
+            Assert.ThrowsExactly<DivideByZeroException>(() => BigUInt<N4>.DivRem(10ul, BigUInt<N4>.Zero));
+        }
+
+        [TestMethod]
+        public void ArrayDivRemAccumulatesTheQuotientAndReplacesTheDividendWithTheRemainderTest() {
+            foreach (ulong divisor in new[] { 3ul, uint.MaxValue, (1ul << 32) + 13, (1ul << 63) + 1 }) {
+                BigInteger d = divisor;
+                uint[] denominator = new BigUInt<N8>(divisor).Value.ToArray();
+                foreach (BigInteger dividend in new[] { BigInteger.Zero, d - 1, d, 2 * d + 1, (d << 95) + 123 }) {
+                    BigInteger expectedQuotient = BigInteger.DivRem(dividend, d, out BigInteger expectedRemainder);
+                    uint[] remainder = BigUInt<N8>.Parse(dividend.ToString()).Value.ToArray();
+                    uint[] quotient = new BigUInt<N8>(uint.MaxValue).Value.ToArray();
+                    Verify(quotient, remainder, (q, r) => UIntUtil.DivRem(q, r, denominator), expectedQuotient, expectedRemainder);
+                    Verify(quotient, remainder, (q, r) => UIntUtil.DivRem(q, r, divisor), expectedQuotient, expectedRemainder);
+                    Assert.AreEqual(d, (BigInteger)new BigUInt<N8>(denominator, enable_clone: false));
+                }
+            }
+
+            Assert.ThrowsExactly<ArgumentException>(() => UIntUtil.DivRem(new uint[8], [], 3u));
+            Assert.ThrowsExactly<ArgumentException>(() => UIntUtil.DivRem(new uint[8], [1u], (1ul << 32) + 13));
+            Assert.ThrowsExactly<DivideByZeroException>(() => UIntUtil.DivRem(new uint[8], [3u], new uint[8]));
+
+            static void Verify(uint[] initialQuotient, uint[] dividend, Action<uint[], uint[]> divide,
+                BigInteger expectedQuotient, BigInteger expectedRemainder) {
+                uint[] quotient = (uint[])initialQuotient.Clone(), remainder = (uint[])dividend.Clone();
+                divide(quotient, remainder);
+                Assert.AreEqual(expectedQuotient + uint.MaxValue, (BigInteger)new BigUInt<N8>(quotient, enable_clone: false));
+                Assert.AreEqual(expectedRemainder, (BigInteger)new BigUInt<N8>(remainder, enable_clone: false));
+            }
+        }
+
+        [TestMethod]
+        public void ScalarDivisionMatchesBigIntegerAcrossOddWidthsAndNormalizedDivisorsTest() {
+            Random random = new(1709);
+            ulong[] divisors = [3u, 1_000_000_007u, uint.MaxValue, 1ul << 32, (1ul << 32) + 1, ulong.MaxValue];
+            divisors = [.. divisors, .. Enumerable.Range(33, 31).Select(bit => (1ul << bit) | (uint)random.Next(1, int.MaxValue))];
+
+            foreach (int digits in new[] { 3, 4, 7, 8, 31, 32, 33, 64, 65 }) {
+                uint[] limbs = UIntUtil.Random(random, BigUInt<N65>.Length, digits * 32);
+                limbs[digits - 1] |= 0x80000000u;
+                BigUInt<N65> input = new(limbs, enable_clone: false);
+                BigInteger dividend = input;
+                foreach (ulong divisor in divisors) {
+                    Verify(input, dividend, divisor);
+                }
+                Assert.AreEqual(dividend, (BigInteger)input);
+            }
+
+            foreach (ulong divisor in divisors) {
+                BigInteger exact = ((BigInteger.One << 64) + uint.MaxValue) * divisor;
+                for (int offset = -1; offset <= 1; offset++) {
+                    BigInteger dividend = exact + offset;
+                    Verify(BigUInt<N65>.Parse(dividend.ToString()), dividend, divisor);
+                }
+            }
+
+            static void Verify(BigUInt<N65> input, BigInteger dividend, ulong divisor) {
+                BigInteger expectedQuotient = BigInteger.DivRem(dividend, divisor, out BigInteger expectedRemainder);
+                (BigUInt<N65> quotient, ulong remainder) = BigUInt<N65>.DivRem(input, divisor);
+                Assert.AreEqual(expectedQuotient, (BigInteger)quotient);
+                Assert.AreEqual((ulong)expectedRemainder, remainder);
+                Assert.AreEqual(quotient, input / divisor);
+                Assert.AreEqual(remainder, input % divisor);
+            }
+        }
+
+        [TestMethod]
+        public void ScalarSizedBigUIntDivisorsWorkWithSameAndMixedWidthsTest() {
+            BigUInt<N65> dividend = BigUInt<N65>.Full;
+            BigInteger expectedDividend = dividend;
+
+            foreach (ulong divisor in new[] { 1u, 3u, uint.MaxValue, 1ul << 32, (1ul << 32) + 1, 1ul << 63, ulong.MaxValue }) {
+                BigInteger expectedQuotient = BigInteger.DivRem(expectedDividend, divisor, out BigInteger expectedRemainder);
+                BigUInt<N65> sameWidth = new(divisor);
+                BigUInt<N8> mixedWidth = new(divisor);
+
+                var result = BigUInt<N65>.DivRem(dividend, sameWidth);
+                var mixed = BigUInt<N8>.DivRem<N65>(dividend, mixedWidth);
+                Assert.AreEqual(expectedQuotient, (BigInteger)result.q);
+                Assert.AreEqual(expectedRemainder, (BigInteger)result.r);
+                Assert.AreEqual(result.q, dividend / sameWidth);
+                Assert.AreEqual(result.r, dividend % sameWidth);
+                Assert.AreEqual(result.q, mixed.q);
+                Assert.AreEqual(expectedRemainder, (BigInteger)mixed.r);
+            }
+
+            Assert.ThrowsExactly<DivideByZeroException>(() => BigUInt<N65>.DivRem(dividend, BigUInt<N65>.Zero));
+            Assert.ThrowsExactly<DivideByZeroException>(() => BigUInt<N65>.Div(dividend, BigUInt<N65>.Zero));
+            Assert.ThrowsExactly<DivideByZeroException>(() => BigUInt<N65>.Rem(dividend, BigUInt<N65>.Zero));
+            Assert.IsTrue(dividend.IsFull);
+        }
+
+        [TestMethod]
+        public void ScalarQuotientAndRemainderUseTheEffectiveWidthTest() {
+            uint[] oneLimbQuotient = new uint[1];
+            Assert.AreEqual(17ul, UIntUtil.DivideByUInt64([17u], (1ul << 32) + 1, oneLimbQuotient));
+            Assert.AreEqual(0u, oneLimbQuotient[0]);
+
+            BigUInt<Pow2.N256>[] inputs = [
+                BigUInt<Pow2.N256>.Zero,
+                new(7u),
+                new(new uint[] { uint.MaxValue, 0u, 0x80000000u }, offset: 0),
+                BigUInt<Pow2.N256>.Full,
+            ];
+            uint[] divisors32 = [1u, 3u, 1_000_000_007u, 0x80000000u, uint.MaxValue];
+            ulong[] divisors64 = [1ul << 32, (1ul << 32) + 1ul, 0x8000000100000001ul, ulong.MaxValue];
+
+            foreach (BigUInt<Pow2.N256> input in inputs) {
+                BigInteger dividend = input;
+                foreach (uint divisor in divisors32) {
+                    BigInteger quotient = BigInteger.DivRem(dividend, divisor, out BigInteger remainder);
+                    var actual32 = BigUInt<Pow2.N256>.DivRem(input, divisor);
+                    var actual64 = BigUInt<Pow2.N256>.DivRem(input, (ulong)divisor);
+
+                    Assert.AreEqual(quotient, (BigInteger)actual32.q);
+                    Assert.AreEqual((uint)remainder, actual32.r);
+                    Assert.AreEqual(actual32.q, actual64.q);
+                    Assert.AreEqual((ulong)remainder, actual64.r);
+                    Assert.AreEqual(actual32.q, input / divisor);
+                    Assert.AreEqual((ulong)remainder, input % (ulong)divisor);
+                }
+                foreach (ulong divisor in divisors64) {
+                    BigInteger quotient = BigInteger.DivRem(dividend, divisor, out BigInteger remainder);
+                    var actual = BigUInt<Pow2.N256>.DivRem(input, divisor);
+
+                    Assert.AreEqual(quotient, (BigInteger)actual.q);
+                    Assert.AreEqual((ulong)remainder, actual.r);
+                    Assert.AreEqual(actual.q, input / divisor);
+                    Assert.AreEqual(actual.r, input % divisor);
+                }
+                Assert.AreEqual(dividend, (BigInteger)input);
+            }
+
+            BigUInt<Pow2.N256> nonzero = new(1u);
+            Assert.ThrowsExactly<DivideByZeroException>(() => BigUInt<Pow2.N256>.DivRem(nonzero, 0u));
+            Assert.ThrowsExactly<DivideByZeroException>(() => BigUInt<Pow2.N256>.DivRem(nonzero, 0ul));
+        }
+
+        [TestMethod]
+        public void WideDivRemHandlesPaddedDivisorsAndShrinkingRemaindersTest() {
+            BigUInt<Pow2.N256> paddedDivisor = new(new uint[] { 0x12345678u, 0u, 0xF0000001u }, offset: 0);
+            BigUInt<Pow2.N256> longDivisor = new(new uint[] { uint.MaxValue, 0x80000000u, 1u }, offset: 125);
+            BigUInt<Pow2.N256> dense = BigUInt<Pow2.N256>.Full;
+            (BigUInt<Pow2.N256> Dividend, BigUInt<Pow2.N256> Divisor)[] cases = [
+                (dense, paddedDivisor), (dense, longDivisor), (dense, dense >> 1),
+                (paddedDivisor, paddedDivisor), (new(13u), longDivisor),
+            ];
+
+            foreach (var test in cases) {
+                BigInteger dividend = test.Dividend, divisor = test.Divisor;
+                BigInteger quotient = BigInteger.DivRem(dividend, divisor, out BigInteger remainder);
+                var actual = BigUInt<Pow2.N256>.DivRem(test.Dividend, test.Divisor);
+
+                Assert.AreEqual(quotient, (BigInteger)actual.q);
+                Assert.AreEqual(remainder, (BigInteger)actual.r);
+                Assert.AreEqual(dividend, (BigInteger)test.Dividend);
+                Assert.AreEqual(divisor, (BigInteger)test.Divisor);
+            }
+        }
+
+        [TestMethod]
         public void ScalarRemainderAtLimbBoundariesTest() {
             uint[] limbs = new uint[256];
             limbs[0] = uint.MaxValue;

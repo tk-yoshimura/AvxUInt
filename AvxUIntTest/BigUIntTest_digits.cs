@@ -1,9 +1,33 @@
 using AvxUInt;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Numerics;
 
 namespace AvxUIntTest {
     [TestClass]
     public class DigitsTests {
+        [TestMethod]
+        public void SignificantLimbScanAgreesWithBigIntegerAtEveryPositionTest() {
+            foreach (int length in new[] { 0, 1, 7, 8, 9, 31, 32, 33, 65, 257 }) {
+                uint[] limbs = new uint[length];
+                Assert.AreEqual(0u, UIntUtil.Digits(limbs));
+                Assert.AreEqual((uint)(length * 32), UIntUtil.LeadingZeroCount(limbs));
+                Assert.AreEqual((0ul, (uint)(length * 32)), UIntUtil.TopUInt64(limbs));
+
+                for (int i = 0; i < length; i++) {
+                    int bit = (i * 13) & 31;
+                    limbs[i] = 1u << bit;
+                    BigInteger expected = BigInteger.One << (i * 32 + bit);
+                    int bitLength = (int)expected.GetBitLength();
+                    uint leadingZeros = (uint)(length * 32 - bitLength);
+
+                    Assert.AreEqual((uint)((bitLength + 31) / 32), UIntUtil.Digits(limbs));
+                    Assert.AreEqual(leadingZeros, UIntUtil.LeadingZeroCount(limbs));
+                    Assert.AreEqual((1ul << 63, leadingZeros), UIntUtil.TopUInt64(limbs));
+                    limbs[i] = 0;
+                }
+            }
+        }
+
         [TestMethod]
         public void DigitsTest() {
             BigUInt<Pow2.N4> n1 = new(new UInt32[] { 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu }, enable_clone: false);

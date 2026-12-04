@@ -4,10 +4,66 @@ using System.Numerics;
 using N256 = AvxUInt.Pow2.N256;
 using N512 = AvxUInt.Pow2.N512;
 using N1024 = AvxUInt.Pow2.N1024;
+using AvxUIntR2.UIntUtil;
 
 namespace AvxUIntTest {
     [TestClass]
     public class Radix2Tests {
+        [TestMethod]
+        public void SmallProductTileAccumulatesAndReportsCarryOutTest() {
+            uint[] accum = [uint.MaxValue, 0, 0, 1];
+            uint[] left = [3, 7], right = [5, 11];
+            BigInteger expected = ReferenceValue(accum) + ReferenceValue(left) * ReferenceValue(right);
+            Radix2Avx2.AddProduct(accum, left, right);
+            Assert.AreEqual(expected, ReferenceValue(accum));
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => Radix2Avx2.AddProduct([uint.MaxValue, uint.MaxValue], [1u], [1u]));
+        }
+
+        [TestMethod]
+        public void KaratsubaLimbArithmeticPropagatesCarryAndBorrowBeyondTheSourceTest() {
+            uint[] limbs = [uint.MaxValue, uint.MaxValue, 0, 7];
+            BigInteger initial = ReferenceValue(limbs);
+            LimbArithmetic.Add(limbs, [1u]);
+            Assert.AreEqual(initial + 1, ReferenceValue(limbs));
+            LimbArithmetic.Subtract(limbs, [1u]);
+            Assert.AreEqual(initial, ReferenceValue(limbs));
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => LimbArithmetic.Add([uint.MaxValue], [1u]));
+            Assert.ThrowsExactly<InvalidOperationException>(() => LimbArithmetic.Subtract([0u], [1u]));
+        }
+
+        [TestMethod]
+        public void FusedProductsHandleSparseTailFactorsOnEitherSideTest() {
+            uint[] denseLimbs = CreateLimbs(19, 0x88776655u);
+            uint[] sparseLimbs = CreateLimbs(19, 0xFEDCBA98u);
+            foreach (int index in new[] { 1, 5, 12, 16, 17 }) {
+                sparseLimbs[index] = 0;
+            }
+            BigUInt<N256> dense = new(denseLimbs, offset: 0), sparse = new(sparseLimbs, offset: 0);
+            BigInteger product = ReferenceValue(denseLimbs) * ReferenceValue(sparseLimbs);
+            BigUInt<N256> small = new(7u), full = BigUInt<N256>.Full;
+
+            Assert.AreEqual(product, (BigInteger)(dense * sparse));
+            Assert.AreEqual(product, (BigInteger)(sparse * dense));
+            Assert.AreEqual(product + 7, (BigInteger)BigUInt<N256>.Fma(small, dense, sparse));
+            Assert.AreEqual(product + 7, (BigInteger)BigUInt<N256>.Fma(small, sparse, dense));
+            Assert.AreEqual((BigInteger)full - product, (BigInteger)BigUInt<N256>.Fms(full, dense, sparse));
+            Assert.AreEqual((BigInteger)full - product, (BigInteger)BigUInt<N256>.Fms(full, sparse, dense));
+        }
+
+        [TestMethod]
+        public void DenseFusedProductsRejectAResultSeveralLimbsTooNarrowTest() {
+            BigUInt<N256> left = new(CreateLimbs(80, uint.MaxValue), offset: 0);
+            BigUInt<N256> right = new(CreateLimbs(81, 0x80000001u), offset: 0);
+            BigUInt<Pow2.N128> empty = BigUInt<Pow2.N128>.Zero, full = BigUInt<Pow2.N128>.Full;
+
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N256>.Fma<Pow2.N128>(empty, left, right));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N256>.Fms<Pow2.N128>(full, left, right));
+            Assert.IsTrue(empty.IsZero);
+            Assert.IsTrue(full.IsFull);
+        }
+
         [TestMethod]
         public void MultiplyAcrossRecursionAndTileBoundariesTest() {
             (int Left, int Right)[] shapes = [

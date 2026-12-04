@@ -38,6 +38,17 @@ namespace AvxUIntTest {
     [TestClass]
     public class ParseTests {
         [TestMethod]
+        public void DecimalInputBeyondTheLengthLimitDistinguishesOverflowFromInvalidTextTest() {
+            string tooWide = new('9', 80);
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N4>.Parse(tooWide));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N4>.Parse(tooWide + "\n"));
+            Assert.ThrowsExactly<FormatException>(() => BigUInt<N4>.Parse(tooWide + "x"));
+            Assert.IsFalse(BigUInt<N4>.TryParse(tooWide, out BigUInt<N4> result));
+            Assert.IsTrue(result.IsZero);
+            Assert.AreEqual(new BigUInt<N4>(42u), BigUInt<N4>.Parse(new string('0', 80) + "42"));
+        }
+
+        [TestMethod]
         public void TryParseHandlesZeroAndDecimalChunkBoundariesTest() {
             Assert.IsTrue(BigUInt<N4>.TryParse("0000", out BigUInt<N4> zero));
             Assert.IsTrue(zero.IsZero);
@@ -58,6 +69,36 @@ namespace AvxUIntTest {
 
             Assert.ThrowsExactly<FormatException>(() => BigUInt<N4>.Parse("12x"));
             Assert.ThrowsExactly<OverflowException>(() => BigUInt<N4>.Parse(overflow));
+        }
+
+        [TestMethod]
+        public void ParseHandlesNineteenDigitChunksAndLimbLimitsTest() {
+            BigInteger radix = BigInteger.Pow(10, 19);
+            foreach (BigInteger expected in new[] { radix - 1, radix, radix + 1, (BigInteger)ulong.MaxValue + 1, radix * radix + 1 }) {
+                Assert.AreEqual(expected, (BigInteger)BigUInt<N4>.Parse(expected.ToString()));
+            }
+
+            VerifyLimit<N4>();
+            VerifyLimit<N5>();
+            VerifyLimit<N65>();
+
+            static void VerifyLimit<T>() where T : struct, IConstant {
+                BigInteger limit = BigInteger.One << BigUInt<T>.Bits;
+                string max = (limit - 1).ToString();
+                string overflow = limit.ToString();
+
+                Assert.AreEqual(BigUInt<T>.Full, BigUInt<T>.Parse("000" + max));
+                Assert.IsFalse(BigUInt<T>.TryParse(overflow, out BigUInt<T> parsed));
+                Assert.IsTrue(parsed.IsZero);
+                Assert.ThrowsExactly<OverflowException>(() => BigUInt<T>.Parse(overflow));
+            }
+        }
+
+        [TestMethod]
+        public void ParsePreservesExistingNonDigitInputBehaviorTest() {
+            Assert.AreEqual((BigInteger)1_023_456_789, (BigInteger)BigUInt<N4>.Parse("123456789\n"));
+            Assert.ThrowsExactly<FormatException>(() => BigUInt<N4>.Parse("000\n"));
+            Assert.ThrowsExactly<ArgumentNullException>(() => BigUInt<N4>.Parse(null!));
         }
 
         [TestMethod]

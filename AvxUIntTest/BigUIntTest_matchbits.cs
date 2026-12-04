@@ -5,6 +5,20 @@ namespace AvxUIntTest {
     [TestClass]
     public class MatchBitsTests {
         [TestMethod]
+        public void EmptyLogicalPrefixesAndIdenticalValuesHaveNoDifferencesTest() {
+            uint[] a = [0x80000000u, uint.MaxValue], b = [3u, 9u, 17u];
+            Assert.IsTrue(UIntUtil.Equal(0, a, b));
+            Assert.IsTrue(UIntUtil.LessThanOrEqual(0, a, b));
+            Assert.IsTrue(UIntUtil.GreaterThanOrEqual(0, a, b));
+            Assert.IsTrue(UIntUtil.IsZero(0, a));
+            Assert.IsFalse(UIntUtil.IsFull(0, b));
+            Assert.AreEqual(0u, UIntUtil.MatchBits(0, a, b));
+
+            BigUInt<N4> value = new(a, offset: 0);
+            Assert.AreEqual((uint)BigUInt<N4>.Bits, BigUInt<N4>.MatchBits(value, value.Copy()));
+        }
+
+        [TestMethod]
         public void MatchBitsTest() {
             Random random = new(1234);
 

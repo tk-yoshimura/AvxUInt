@@ -1,10 +1,42 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
+using System.Numerics;
 using static System.Runtime.Intrinsics.X86.Avx;
 using static System.Runtime.Intrinsics.X86.Avx2;
 
 namespace AvxUInt {
     internal static partial class UIntUtil {
+
+        /// <summary>Compare two equal-width uint32 arrays from the most significant limb.</summary>
+        internal static unsafe int Compare(UInt32[] arr_a, UInt32[] arr_b) {
+            int highest = arr_a[^1].CompareTo(arr_b[^1]);
+            if (highest != 0) {
+                return highest;
+            }
+
+            int remaining = arr_a.Length;
+            int vectorWidth = Vector256<UInt32>.Count;
+            uint allEqual = (1u << vectorWidth) - 1u;
+            fixed (UInt32* a = arr_a, b = arr_b) {
+                while (remaining >= vectorWidth) {
+                    remaining -= vectorWidth;
+                    Vector256<UInt32> left = Load(a + remaining, a, arr_a.Length);
+                    Vector256<UInt32> right = Load(b + remaining, b, arr_b.Length);
+                    uint differences = allEqual ^ MaskEqual(left, right);
+                    if (differences != 0u) {
+                        int index = remaining + BitOperations.Log2(differences);
+                        return a[index].CompareTo(b[index]);
+                    }
+                }
+                for (int i = remaining - 1; i >= 0; i--) {
+                    int order = a[i].CompareTo(b[i]);
+                    if (order != 0) {
+                        return order;
+                    }
+                }
+            }
+            return 0;
+        }
 
         /// <summary>Comparate uint32 array a == b</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

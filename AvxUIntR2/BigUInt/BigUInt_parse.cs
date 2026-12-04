@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
 namespace AvxUInt {
@@ -19,6 +20,58 @@ namespace AvxUInt {
         }
 
         private static UInt32[] ParseCore(string s) {
+            ReadOnlySpan<char> digits = s.AsSpan();
+            if (!BitConverter.IsLittleEndian || digits.IsEmpty || digits.IndexOfAnyExceptInRange('0', '9') >= 0) {
+                return ParseLegacyText(s);
+            }
+
+            digits = digits.TrimStart('0');
+            if (digits.Length > Bits * 30103L / 100000L + 1) {
+                throw new OverflowException();
+            }
+
+            UInt32[] limbs = new UInt32[Length];
+            if (digits.IsEmpty) {
+                return limbs;
+            }
+
+            const int chunkWidth = UIntUtil.UInt64MaxDecimalDigits;
+            const UInt64 radix = UIntUtil.UInt64MaxDecimal;
+            Span<UInt64> pairs = MemoryMarshal.Cast<UInt32, UInt64>(limbs);
+            int used = 0;
+            int firstWidth = (digits.Length - 1) % chunkWidth + 1;
+
+            for (int offset = 0, width = firstWidth; offset < digits.Length; offset += width, width = chunkWidth) {
+                UInt64 carry = UInt64.Parse(digits.Slice(offset, width), NumberStyles.None, CultureInfo.InvariantCulture);
+
+                for (int i = 0; i < used; i++) {
+                    UInt128 product = (UInt128)pairs[i] * radix + carry;
+                    pairs[i] = unchecked((UInt64)product);
+                    carry = (UInt64)(product >> 64);
+                }
+
+                if (used < pairs.Length) {
+                    if (carry != 0) {
+                        pairs[used++] = carry;
+                    }
+                }
+                else if ((limbs.Length & 1) != 0) {
+                    // The final limb of an odd-length array is outside the paired span.
+                    UInt128 product = (UInt128)limbs[^1] * radix + carry;
+                    if (product > UInt32.MaxValue) {
+                        throw new OverflowException();
+                    }
+                    limbs[^1] = (UInt32)product;
+                }
+                else if (carry != 0) {
+                    throw new OverflowException();
+                }
+            }
+
+            return limbs;
+        }
+
+        private static UInt32[] ParseLegacyText(string s) {
             if (!parse_regex.IsMatch(s)) {
                 throw new FormatException();
             }

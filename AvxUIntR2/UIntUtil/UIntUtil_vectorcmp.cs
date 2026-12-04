@@ -38,11 +38,6 @@ namespace AvxUInt {
             return (uint)MoveMask(CompareEqual(a0, b0).AsSingle());
         }
 
-        /// <summary>Comparate vector a != b bits</summary>
-        private static uint MaskNotEqual(Vector256<uint> a0, Vector256<uint> b0) {
-            return (uint)MoveMask(CompareNotEqual(a0, b0).AsSingle());
-        }
-
         /// <summary>Comparate vector a &lt;= b bits</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static uint MaskLessThan(Vector256<uint> a, Vector256<uint> b) {

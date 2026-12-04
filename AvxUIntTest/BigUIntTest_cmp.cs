@@ -110,6 +110,34 @@ namespace AvxUIntTest {
     [TestClass]
     public class CmpTests {
         [TestMethod]
+        public void CompareToUsesTheHighestUnsignedDifferenceTest() {
+            Verify<N4>();
+            Verify<N9>();
+            Verify<Pow2.N256>();
+
+            static void Verify<N>() where N : struct, IConstant {
+                uint[] limbs = new uint[BigUInt<N>.Length];
+                Array.Fill(limbs, 0x80000000u);
+                BigUInt<N> value = new(limbs, enable_clone: true);
+
+                Assert.AreEqual(0, value.CompareTo(value));
+                Assert.AreEqual(0, value.CompareTo(new BigUInt<N>(limbs, enable_clone: true)));
+
+                foreach (int index in new[] { 0, 7, 8, limbs.Length - 1 }.Where(i => i < limbs.Length).Distinct()) {
+                    uint[] changed = (uint[])limbs.Clone();
+                    changed[index] = 0x7FFFFFFFu;
+                    if (index > 0) {
+                        changed[0] = uint.MaxValue;
+                    }
+                    BigUInt<N> smaller = new(changed, enable_clone: false);
+
+                    Assert.AreEqual(1, value.CompareTo(smaller), $"higher value at limb {index}");
+                    Assert.AreEqual(-1, smaller.CompareTo(value), $"lower value at limb {index}");
+                }
+            }
+        }
+
+        [TestMethod]
         public void CompareToAndObjectEqualityHandleAllOutcomesTest() {
             BigUInt<N4> value = new(29u), equal = new(29u), lower = new(28u), higher = new(30u);
 

@@ -324,6 +324,37 @@ namespace AvxUIntTest {
     [TestClass]
     public class FmaTests {
         [TestMethod]
+        public void DenseFusedProductsMatchBigIntegerAcrossDestinationWidthsTest() {
+            int length = BigUInt<Pow2.N256>.Length;
+            uint[] left = new uint[length], right = new uint[length];
+            Array.Fill(left, 0xF1234567u, 0, 128);
+            Array.Fill(right, 0xFEDC3210u, 0, 128);
+            left[127] = right[127] = 1;
+            BigUInt<Pow2.N256> a = new(left, enable_clone: false);
+            BigUInt<Pow2.N256> b = new(right, enable_clone: false);
+            BigInteger product = (BigInteger)a * (BigInteger)b;
+            BigUInt<Pow2.N256> small = new(9u);
+            BigUInt<Pow2.N256> full = BigUInt<Pow2.N256>.Full;
+
+            Assert.AreEqual(product + 9, (BigInteger)BigUInt<Pow2.N256>.Fma(small, a, b));
+            Assert.AreEqual((BigInteger)full - product, (BigInteger)BigUInt<Pow2.N256>.Fms(full, a, b));
+            Assert.AreEqual(product + 9, (BigInteger)BigUInt<Pow2.N256>.Fma<N255>(new(9u), b, a));
+            Assert.AreEqual(BigInteger.One, (BigInteger)BigUInt<Pow2.N256>.Fms<Pow2.N512>(new((product + 1).ToString()), a, b));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fma(full, a, b));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fms(small, a, b));
+            Assert.AreEqual(new BigInteger(9), (BigInteger)small);
+            Assert.IsTrue(full.IsFull);
+
+            left[127] = right[127] = uint.MaxValue;
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fma<N255>(new(9u), a, b));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fms<N255>(BigUInt<N255>.Full, a, b));
+        }
+
+        private readonly struct N255 : IConstant {
+            public int Value => 255;
+        }
+
+        [TestMethod]
         public void FmaTest() {
             FmasTests<N4>.FmaTest();
             FmasTests<N5>.FmaTest();

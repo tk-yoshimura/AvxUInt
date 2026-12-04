@@ -42,6 +42,33 @@ namespace AvxUIntTest {
         }
 
         [TestMethod]
+        public void ToStringMatchesBigIntegerAcrossDecimalChunkBoundariesTest() {
+            BigInteger radix = BigInteger.Pow(10, 18);
+            BigInteger limbPairLimit = BigInteger.One << 64;
+            foreach (BigInteger boundary in new[] { radix, limbPairLimit, radix * radix, BigInteger.Pow(radix, 4) }) {
+                for (int offset = -1; offset <= 1; offset++) {
+                    BigInteger expected = boundary + offset;
+                    uint[] limbs = new uint[BigUInt<Pow2.N256>.Length];
+                    BigInteger remaining = expected;
+                    for (int i = 0; remaining > 0; i++, remaining >>= 32) {
+                        limbs[i] = (uint)(remaining & uint.MaxValue);
+                    }
+                    BigUInt<Pow2.N256> value = new(limbs, enable_clone: false);
+                    Assert.AreEqual(expected.ToString(), value.ToString());
+                }
+            }
+
+            Random random = new(1234);
+            int bits = BigUInt<Pow2.N1024>.Bits;
+            for (int i = 0; i < 8; i++) {
+                uint[] limbs = UIntUtil.Random(random, BigUInt<Pow2.N1024>.Length, bits - i * 32);
+                BigUInt<Pow2.N1024> value = new(limbs, enable_clone: false);
+                BigInteger expected = value;
+                Assert.AreEqual(expected.ToString(), value.ToString());
+            }
+        }
+
+        [TestMethod]
         public void ToStringTest() {
             ToStringTests<N4>.ToStringTest();
             ToStringTests<N5>.ToStringTest();

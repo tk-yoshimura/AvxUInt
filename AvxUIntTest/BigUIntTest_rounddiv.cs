@@ -249,6 +249,26 @@ namespace AvxUIntTest {
     [TestClass]
     public class RoundDivTests {
         [TestMethod]
+        public void MixedWidthRoundDivChecksBothSidesOfHalfAndTheTopRemainderBitTest() {
+            BigInteger expectedQuotient = (BigInteger.One << 96) + 7;
+            foreach (BigInteger divisor in new[] { new BigInteger(3), new BigInteger(3) << 96, (BigInteger.One << 128) - 2 }) {
+                BigUInt<N4> divisorValue = BigUInt<N4>.Parse(divisor.ToString());
+                BigInteger half = divisor / 2;
+                foreach (BigInteger remainder in new[] { BigInteger.Zero, half - 1, half, half + 1, divisor - 1 }.Distinct()) {
+                    BigInteger dividend = expectedQuotient * divisor + remainder;
+                    BigUInt<N8> dividendValue = BigUInt<N8>.Parse(dividend.ToString());
+                    BigInteger expectedRounded = expectedQuotient + (2 * remainder >= divisor ? 1 : 0);
+
+                    Assert.AreEqual(expectedQuotient, (BigInteger)BigUInt<N4>.Div<N8>(dividendValue, divisorValue));
+                    Assert.AreEqual(remainder, (BigInteger)BigUInt<N4>.Rem<N8>(dividendValue, divisorValue));
+                    Assert.AreEqual(expectedRounded, (BigInteger)BigUInt<N4>.RoundDiv<N8>(dividendValue, divisorValue));
+                    Assert.AreEqual(dividend, (BigInteger)dividendValue);
+                    Assert.AreEqual(divisor, (BigInteger)divisorValue);
+                }
+            }
+        }
+
+        [TestMethod]
         public void RoundDivTest() {
             RoundDivTests<N4>.RoundDivTest();
             RoundDivTests<N5>.RoundDivTest();

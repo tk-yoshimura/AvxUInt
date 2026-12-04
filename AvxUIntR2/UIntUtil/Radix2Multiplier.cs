@@ -7,6 +7,7 @@ namespace AvxUIntR2.UIntUtil {
     internal static class Radix2Multiplier {
         internal const int RecursionThreshold = 128;
         private const int MinimumVectorLength = 8;
+        private const int MinimumFusedFactorLength = 16;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void Multiply(uint[] destination, uint[] left, uint[] right) =>
@@ -40,14 +41,35 @@ namespace AvxUIntR2.UIntUtil {
                 global::AvxUInt.UIntUtil.Fma(destination, left, right);
                 return;
             }
-            if (leftLength < rightLength) {
-                a = right.AsSpan(0, rightLength);
-                b = left.AsSpan(0, leftLength);
+
+            MultiplyDense<TBlock>(destination, a, b, threshold);
+        }
+
+        internal static bool TryWriteDenseFusedProduct(Span<uint> product, ReadOnlySpan<uint> left, ReadOnlySpan<uint> right) {
+            if (Math.Min(left.Length, right.Length) < MinimumFusedFactorLength || HasManyZeros(left) || HasManyZeros(right)) {
+                return false;
+            }
+
+            MultiplyDense<PowerOfTwoBlock>(product, left, right, RecursionThreshold);
+            return true;
+        }
+
+        private static void MultiplyDense<TBlock>(Span<uint> destination, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b, int threshold)
+            where TBlock : struct, IUnbalancedBlock {
+            if (a.Length < b.Length) {
+                ReadOnlySpan<uint> shorterOperand = a;
+                a = b;
+                b = shorterOperand;
+            }
+            int longer = a.Length, shorter = b.Length;
+            int width = checked(longer + shorter);
+            if (destination.Length < width - 1) {
+                throw new OverflowException();
             }
 
             int scratchLength = RequiredScratch<TBlock>(longer, shorter, threshold);
             if (destination.Length >= width && scratchLength == 0) {
-                Radix2Avx2.AddProduct(destination.AsSpan(0, width), a, b);
+                Radix2Avx2.AddProduct(destination[..width], a, b);
                 return;
             }
 
@@ -55,7 +77,7 @@ namespace AvxUIntR2.UIntUtil {
             int productWidth = checkUpperLimb ? width : 0;
             uint[] scratch = ArrayPool<uint>.Shared.Rent(checked(scratchLength + productWidth));
             try {
-                Span<uint> product = checkUpperLimb ? scratch.AsSpan(0, width) : destination.AsSpan(0, width);
+                Span<uint> product = checkUpperLimb ? scratch.AsSpan(0, width) : destination[..width];
                 WriteProduct<TBlock>(product, a, b, scratch.AsSpan(productWidth, scratchLength), threshold);
                 if (checkUpperLimb) {
                     if (product[^1] != 0) {

@@ -304,6 +304,29 @@ namespace AvxUIntTest {
     [TestClass]
     public class SubTests {
         [TestMethod]
+        public void LimbSubtractionRejectsASourceWiderThanItsDestinationTest() {
+            uint[] destination = [uint.MaxValue, uint.MaxValue, uint.MaxValue, uint.MaxValue];
+            uint[] source = [0u, 0u, 0u, 0u, 1u];
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Sub(destination, source));
+            CollectionAssert.AreEqual(BigUInt<N4>.Full.Value.ToArray(), destination);
+            CollectionAssert.AreEqual(new uint[] { 0u, 0u, 0u, 0u, 1u }, source);
+        }
+
+        [TestMethod]
+        public void ScalarLeftSubtractionChecksBothOperandWidthAndUnderflowTest() {
+            BigUInt<N4> small = new(3u), twoLimbs = new(1ul << 32), threeLimbs = new(new uint[] { 0, 0, 1 }, offset: 0);
+            Assert.AreEqual(new BigUInt<N4>(7u), 10u - small);
+            Assert.AreEqual(BigUInt<N4>.Zero, 3u - small);
+            Assert.ThrowsExactly<OverflowException>(() => { _ = 2u - small; });
+            Assert.ThrowsExactly<OverflowException>(() => { _ = uint.MaxValue - twoLimbs; });
+
+            Assert.AreEqual(new BigUInt<N4>(7u), ((1ul << 32) + 7) - twoLimbs);
+            Assert.AreEqual(BigUInt<N4>.Zero, (1ul << 32) - twoLimbs);
+            Assert.ThrowsExactly<OverflowException>(() => { _ = ((1ul << 32) - 1) - twoLimbs; });
+            Assert.ThrowsExactly<OverflowException>(() => { _ = ulong.MaxValue - threeLimbs; });
+        }
+
+        [TestMethod]
         public void SubTest() {
             SubTests<N4>.SubTest();
             SubTests<N5>.SubTest();

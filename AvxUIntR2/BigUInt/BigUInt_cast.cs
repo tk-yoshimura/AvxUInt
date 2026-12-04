@@ -7,7 +7,8 @@ namespace AvxUInt {
 
         public static implicit operator BigInteger(BigUInt<N> n) {
             if (BitConverter.IsLittleEndian) {
-                return new BigInteger(MemoryMarshal.AsBytes(n.value.AsSpan()), isUnsigned: true, isBigEndian: false);
+                int digits = (int)UIntUtil.Digits(n.value);
+                return new BigInteger(MemoryMarshal.AsBytes(n.value.AsSpan(0, digits)), isUnsigned: true, isBigEndian: false);
             }
 
             byte[] b = new byte[Length * 4 + 1];

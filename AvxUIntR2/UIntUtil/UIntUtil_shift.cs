@@ -1,10 +1,54 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.InteropServices;
 using static System.Runtime.Intrinsics.X86.Avx;
 using static System.Runtime.Intrinsics.X86.Avx2;
 
 namespace AvxUInt {
     internal static partial class UIntUtil {
+
+        internal static UInt32[] CopyBitShift(UInt32[] source, int blocks, int bits, bool shiftLeft) {
+            UInt32[] result = new UInt32[source.Length];
+            int count = source.Length - blocks;
+            if (count <= 0) {
+                return result;
+            }
+
+            if (shiftLeft) {
+                result[blocks] = source[0] << bits;
+                CombineShiftedLimbs(source.AsSpan(0, count), result.AsSpan(blocks + 1), UInt32Bits - bits, bits);
+            }
+            else {
+                CombineShiftedLimbs(source.AsSpan(blocks), result.AsSpan(0, count - 1), bits, UInt32Bits - bits);
+                result[count - 1] = source[^1] >> bits;
+            }
+            return result;
+        }
+
+        // Each result limb combines two adjacent source limbs. The caller writes the exposed edge.
+        private static void CombineShiftedLimbs(ReadOnlySpan<UInt32> source, Span<UInt32> destination, int right, int left) {
+            int count = destination.Length;
+            if (count == 0) {
+                return;
+            }
+
+            ref UInt32 low = ref MemoryMarshal.GetReference(source);
+            ref UInt32 high = ref Unsafe.Add(ref low, 1);
+            ref UInt32 output = ref MemoryMarshal.GetReference(destination);
+            Vector128<UInt32> rightCount = Vector128.CreateScalar((UInt32)right);
+            Vector128<UInt32> leftCount = Vector128.CreateScalar((UInt32)left);
+            const int width = (int)MM256UInt32s;
+
+            int i = 0;
+            for (; i <= count - width; i += width) {
+                Vector256<UInt32> lower = Vector256.LoadUnsafe(ref low, (nuint)i);
+                Vector256<UInt32> higher = Vector256.LoadUnsafe(ref high, (nuint)i);
+                (ShiftRightLogical(lower, rightCount) | ShiftLeftLogical(higher, leftCount)).StoreUnsafe(ref output, (nuint)i);
+            }
+            for (; i < count; i++) {
+                Unsafe.Add(ref output, i) = (Unsafe.Add(ref low, i) >> right) | (Unsafe.Add(ref high, i) << left);
+            }
+        }
         
 #pragma warning disable CA1857
 
@@ -166,13 +210,19 @@ namespace AvxUInt {
         }
 #pragma warning restore CA1857
 
+        internal static void CheckLeftBlockShiftOverflow(UInt32[] value, int sft) {
+            if (sft > value.Length || value.AsSpan(value.Length - sft).ContainsAnyExcept(0u)) {
+                throw new OverflowException();
+            }
+        }
+
         /// <summary>Shift uint32 array v &lt;&lt;= sft * UInt32Bits</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static unsafe void LeftBlockShift(UInt32[] value, int sft, bool check_overflow = false) {
             ArgumentOutOfRangeException.ThrowIfNegative(sft);
 
-            if (check_overflow && checked(sft + Digits(value)) > value.Length) {
-                throw new OverflowException();
+            if (check_overflow) {
+                CheckLeftBlockShiftOverflow(value, sft);
             }
             if (!check_overflow && sft >= value.Length) {
                 Zeroset(value);

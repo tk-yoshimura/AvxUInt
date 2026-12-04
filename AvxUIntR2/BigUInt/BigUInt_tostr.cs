@@ -6,44 +6,45 @@ namespace AvxUInt {
     public sealed partial class BigUInt<N> {
 
         public override string ToString() {
-            int bin_digits = (int)Digits, dec_digits = 0;
+            int binDigits = (int)Digits;
 
-            if (bin_digits == 0) {
+            if (binDigits == 0) {
                 return "0";
             }
+            if (binDigits <= 2) {
+                return UIntUtil.Pack(value[1], value[0]).ToString();
+            }
 
-            // dec_digits <= bin_digits * digits(2^32 - 1) / digits(10^9 - 1) + 2
-            UInt32[] dec = new UInt32[checked(bin_digits * 10 / 9 + 2)];
+            const int chunkWidth = 18;
+            const UInt64 radix = 1_000_000_000_000_000_000ul;
+            const UInt64 reciprocal = 79_228_162_514ul; // floor(2^96 / radix)
+            UInt64[] dec = new UInt64[checked(binDigits * 10 / chunkWidth + 1)];
+            int decDigits = 0;
 
-            for (int j = bin_digits - 1; j >= 0; j--) {
-
+            for (int j = binDigits - 1; j >= 0; j--) {
                 UInt32 carry = value[j];
 
-                for (int i = 0; i < dec_digits; i++) {
-                    UInt64 res = UIntUtil.Pack(dec[i], carry);
-
-                    (carry, dec[i]) = UIntUtil.DecimalUnpack(res);
-                }
-
-                if (carry > 0) {
-                    (carry, dec[dec_digits]) = UIntUtil.DecimalUnpack(carry);
-                    dec_digits++;
-
-                    if (carry > 0) {
-                        dec[dec_digits] = carry;
-                        dec_digits++;
+                for (int i = 0; i < decDigits; i++) {
+                    UInt64 digit = dec[i];
+                    // For (digit * 2^32 + carry) / radix, the estimate is at most one too small.
+                    // The remainder is below 2 * radix, so subtraction modulo 2^64 recovers it.
+                    UInt64 quotient = Math.BigMul(digit, reciprocal, out _);
+                    UInt64 remainder = unchecked(((digit << 32) | carry) - quotient * radix);
+                    if (remainder >= radix) {
+                        quotient++;
+                        remainder -= radix;
                     }
-
-#if DEBUG
-                    Debug<ArithmeticException>.Assert(carry / UIntUtil.UInt32MaxDecimal == 0);
-#endif
+                    dec[i] = remainder;
+                    carry = (UInt32)quotient;
+                }
+                if (carry != 0) {
+                    dec[decDigits++] = carry;
                 }
             }
 
-            const int chunkWidth = UIntUtil.UInt32MaxDecimalDigits;
-            int first = dec_digits - 1;
+            int first = decDigits - 1;
             int leadingWidth = 1;
-            for (UInt32 leading = dec[first]; leading >= 10u; leading /= 10u) {
+            for (UInt64 leading = dec[first]; leading >= 10ul; leading /= 10ul) {
                 leadingWidth++;
             }
 
@@ -51,7 +52,7 @@ namespace AvxUInt {
                 state.dec[state.first].TryFormat(text[..state.leadingWidth], out _);
                 int offset = state.leadingWidth;
                 for (int i = state.first - 1; i >= 0; i--, offset += chunkWidth) {
-                    state.dec[i].TryFormat(text.Slice(offset, chunkWidth), out _, "D9");
+                    state.dec[i].TryFormat(text.Slice(offset, chunkWidth), out _, "D18");
                 }
             });
         }

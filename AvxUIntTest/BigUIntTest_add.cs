@@ -290,6 +290,31 @@ namespace AvxUIntTest {
     [TestClass]
     public class AddTests {
         [TestMethod]
+        public void LimbAdditionRejectsASourceWiderThanItsDestinationTest() {
+            uint[] destination = [3u, 0u, 0u, 0u], source = [0u, 0u, 0u, 0u, 1u];
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Add(destination, source));
+            CollectionAssert.AreEqual(new uint[] { 3u, 0u, 0u, 0u }, destination);
+            CollectionAssert.AreEqual(new uint[] { 0u, 0u, 0u, 0u, 1u }, source);
+        }
+
+        [TestMethod]
+        public void NarrowingAddHandlesCarryAndOverflowInEitherOperandOrderTest() {
+            uint[] limbs = new uint[BigUInt<N65>.Length];
+            Array.Fill(limbs, uint.MaxValue, 0, BigUInt<N8>.Length - 1);
+            BigUInt<N65> padded = new(limbs, enable_clone: false), one = new(1u);
+            BigInteger expected = BigInteger.One << (BigUInt<N8>.Bits - 32);
+
+            Assert.AreEqual(expected, (BigInteger)BigUInt<N65>.Add<N8>(padded, one));
+            Assert.AreEqual(expected, (BigInteger)BigUInt<N65>.Add<N8>(one, padded));
+            Assert.AreEqual(expected - 1, (BigInteger)padded);
+
+            limbs[BigUInt<N8>.Length - 1] = uint.MaxValue;
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N65>.Add<N8>(padded, one));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N65>.Add<N8>(one, padded));
+            Assert.AreEqual((BigInteger.One << BigUInt<N8>.Bits) - 1, (BigInteger)padded);
+        }
+
+        [TestMethod]
         public void AddTest() {
             AddTests<N4>.AddTest();
             AddTests<N5>.AddTest();
