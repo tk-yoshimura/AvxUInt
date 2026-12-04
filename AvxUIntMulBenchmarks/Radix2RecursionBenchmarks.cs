@@ -1,11 +1,9 @@
-extern alias Sandbox;
 extern alias R2;
-
-using System.Numerics;
+extern alias Sandbox;
 using BenchmarkDotNet.Attributes;
+using System.Numerics;
 using KaratsubaMultiplier = Sandbox::AvxUIntMulSandbox.KaratsubaMultiplier;
 using Radix2Multiplier = R2::AvxUIntR2.UIntUtil.Radix2Multiplier;
-using static Sandbox::AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulBenchmarks {
     [MemoryDiagnoser]

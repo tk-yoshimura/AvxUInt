@@ -5,13 +5,13 @@ using static AvxUIntR2.UIntUtil.LimbArithmetic;
 
 namespace AvxUIntR2.UIntUtil {
     internal static class Radix2Multiplier {
-        internal const int RecursionThreshold = 128;
-        private const int MinimumVectorLength = 8;
-        private const int MinimumFusedFactorLength = 16;
+        internal const int recursion_threshold = 128;
+        private const int minimum_vector_length = 8;
+        private const int minimum_fused_factor_length = 16;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void Multiply(uint[] destination, uint[] left, uint[] right) =>
-            Multiply(destination, left, right, RecursionThreshold);
+            Multiply(destination, left, right, recursion_threshold);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void Multiply(uint[] destination, uint[] left, uint[] right, int threshold) =>
@@ -20,13 +20,13 @@ namespace AvxUIntR2.UIntUtil {
         internal static void Multiply<TBlock>(uint[] destination, uint[] left, uint[] right, int threshold)
             where TBlock : struct, IUnbalancedBlock {
             ArgumentOutOfRangeException.ThrowIfLessThan(threshold, 2);
-            if (Math.Min(left.Length, right.Length) < MinimumVectorLength) {
-                global::AvxUInt.UIntUtil.Fma(destination, left, right);
+            if (Math.Min(left.Length, right.Length) < minimum_vector_length) {
+                AvxUInt.UIntUtil.Fma(destination, left, right);
                 return;
             }
 
-            int leftLength = (int)global::AvxUInt.UIntUtil.Digits(left);
-            int rightLength = (int)global::AvxUInt.UIntUtil.Digits(right);
+            int leftLength = (int)AvxUInt.UIntUtil.Digits(left);
+            int rightLength = (int)AvxUInt.UIntUtil.Digits(right);
             int shorter = Math.Min(leftLength, rightLength), longer = Math.Max(leftLength, rightLength);
             if (shorter == 0) {
                 return;
@@ -37,8 +37,8 @@ namespace AvxUIntR2.UIntUtil {
             }
 
             ReadOnlySpan<uint> a = left.AsSpan(0, leftLength), b = right.AsSpan(0, rightLength);
-            if (shorter < MinimumVectorLength || HasManyZeros(a) || HasManyZeros(b)) {
-                global::AvxUInt.UIntUtil.Fma(destination, left, right);
+            if (shorter < minimum_vector_length || HasManyZeros(a) || HasManyZeros(b)) {
+                AvxUInt.UIntUtil.Fma(destination, left, right);
                 return;
             }
 
@@ -46,11 +46,11 @@ namespace AvxUIntR2.UIntUtil {
         }
 
         internal static bool TryWriteDenseFusedProduct(Span<uint> product, ReadOnlySpan<uint> left, ReadOnlySpan<uint> right) {
-            if (Math.Min(left.Length, right.Length) < MinimumFusedFactorLength || HasManyZeros(left) || HasManyZeros(right)) {
+            if (Math.Min(left.Length, right.Length) < minimum_fused_factor_length || HasManyZeros(left) || HasManyZeros(right)) {
                 return false;
             }
 
-            MultiplyDense<PowerOfTwoBlock>(product, left, right, RecursionThreshold);
+            MultiplyDense<PowerOfTwoBlock>(product, left, right, recursion_threshold);
             return true;
         }
 

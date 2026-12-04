@@ -1,9 +1,7 @@
-extern alias Sandbox;
 extern alias R2;
-
+extern alias Sandbox;
 using BenchmarkDotNet.Attributes;
 using Radix2Avx2 = R2::AvxUIntR2.UIntUtil.Radix2Avx2;
-using static Sandbox::AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulBenchmarks {
     [MemoryDiagnoser]

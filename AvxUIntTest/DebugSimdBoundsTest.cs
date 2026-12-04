@@ -1,6 +1,5 @@
 #if DEBUG
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Runtime.Intrinsics;
 
 namespace AvxUIntTest {
@@ -77,7 +76,7 @@ namespace AvxUIntTest {
         private static unsafe uint[] VerifyLogicalBounds(int width, SimdAccess access) {
             int length = width + 1;
             // Reserve a real element on both sides so a failed guard cannot access unallocated memory.
-            uint[] storage = Enumerable.Range(1, length + 2).Select(i => (uint)i).ToArray();
+            uint[] storage = [.. Enumerable.Range(1, length + 2).Select(i => (uint)i)];
             fixed (uint* backing = storage) {
                 nint start = (nint)(backing + 1);
                 access((uint*)start + 1, (uint*)start, length);

@@ -1,6 +1,6 @@
+using AvxUInt;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;
-using AvxUInt;
 
 namespace AvxUIntMulSandbox {
     internal sealed class BlockedAvx2Multiplier {

@@ -1,10 +1,9 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+using AvxUIntR2.UIntUtil;
 using System.Numerics;
+using N1024 = AvxUInt.Pow2.N1024;
 using N256 = AvxUInt.Pow2.N256;
 using N512 = AvxUInt.Pow2.N512;
-using N1024 = AvxUInt.Pow2.N1024;
-using AvxUIntR2.UIntUtil;
 
 namespace AvxUIntTest {
     [TestClass]
@@ -107,8 +106,8 @@ namespace AvxUIntTest {
             BigUInt<N256> right = new(CreateLimbs(81, 0x80000001u), offset: 0);
             BigUInt<Pow2.N128> empty = BigUInt<Pow2.N128>.Zero, full = BigUInt<Pow2.N128>.Full;
 
-            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N256>.Fma<Pow2.N128>(empty, left, right));
-            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N256>.Fms<Pow2.N128>(full, left, right));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N256>.Fma(empty, left, right));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N256>.Fms(full, left, right));
             Assert.IsTrue(empty.IsZero);
             Assert.IsTrue(full.IsFull);
         }

@@ -1,5 +1,5 @@
-using System.Buffers;
 using AvxUInt;
+using System.Buffers;
 using static AvxUIntMulSandbox.LimbArithmetic;
 
 namespace AvxUIntMulSandbox {

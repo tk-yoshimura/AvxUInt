@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 
 namespace AvxUIntTest {
@@ -324,12 +323,12 @@ namespace AvxUIntTest {
             BigUInt<N4> a = new(17u), b = new(wideFactor);
             BigInteger wideProduct = 17 * (BigInteger)wideFactor;
 
-            Verify<N8>(c => BigUInt<N4>.Fma<N8>(c, a, b, enable_clone: false),
-                c => BigUInt<N4>.Fms<N8>(c, a, b, enable_clone: false), wideProduct);
-            Verify<N8>(c => BigUInt<N4>.Fma<N8>(c, a, 3u, enable_clone: false),
-                c => BigUInt<N4>.Fms<N8>(c, a, 3u, enable_clone: false), 51);
-            Verify<N8>(c => BigUInt<N4>.Fma<N8>(c, a, wideFactor, enable_clone: false),
-                c => BigUInt<N4>.Fms<N8>(c, a, wideFactor, enable_clone: false), wideProduct);
+            Verify<N8>(c => BigUInt<N4>.Fma(c, a, b, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, b, enable_clone: false), wideProduct);
+            Verify<N8>(c => BigUInt<N4>.Fma(c, a, 3u, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, 3u, enable_clone: false), 51);
+            Verify<N8>(c => BigUInt<N4>.Fma(c, a, wideFactor, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, wideFactor, enable_clone: false), wideProduct);
         }
 
         private static void Verify<N>(Func<BigUInt<N>, BigUInt<N>> add, Func<BigUInt<N>, BigUInt<N>> subtract, BigInteger product)
@@ -368,7 +367,7 @@ namespace AvxUIntTest {
 
             left[127] = right[127] = uint.MaxValue;
             Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fma<N255>(new(9u), a, b));
-            Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fms<N255>(BigUInt<N255>.Full, a, b));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fms(BigUInt<N255>.Full, a, b));
         }
 
         private readonly struct N255 : IConstant {
@@ -450,7 +449,7 @@ namespace AvxUIntTest {
             FmasTests<N64>.FmaDoubleTest();
             FmasTests<N65>.FmaDoubleTest();
         }
-        
+
         [TestMethod]
         public void FmaCarryTest() {
             FmasTests<N4>.FmaCarryTest();

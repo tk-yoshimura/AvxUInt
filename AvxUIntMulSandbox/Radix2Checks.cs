@@ -1,13 +1,12 @@
 extern alias R2;
-
 using System.Numerics;
+using static AvxUIntMulSandbox.LimbData;
+using N1024 = R2::AvxUInt.Pow2.N1024;
+using N256 = R2::AvxUInt.Pow2.N256;
+using N512 = R2::AvxUInt.Pow2.N512;
 using Radix2 = R2::AvxUInt;
 using Radix2Avx2 = R2::AvxUIntR2.UIntUtil.Radix2Avx2;
 using Radix2Multiplier = R2::AvxUIntR2.UIntUtil.Radix2Multiplier;
-using N256 = R2::AvxUInt.Pow2.N256;
-using N512 = R2::AvxUInt.Pow2.N512;
-using N1024 = R2::AvxUInt.Pow2.N1024;
-using static AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulSandbox {
     internal static class Radix2Checks {
@@ -58,7 +57,7 @@ namespace AvxUIntMulSandbox {
             Random random = new(Seed);
             int checks = 0;
             foreach (int columns in new[] { 8, 16, 32, 64, 128 }) {
-                foreach (int rows in new[] { Radix2Avx2.VectorWidth, Radix2Avx2.Rows }) {
+                foreach (int rows in new[] { Radix2Avx2.vector_width, Radix2Avx2.rows }) {
                     if (rows > columns) {
                         continue;
                     }

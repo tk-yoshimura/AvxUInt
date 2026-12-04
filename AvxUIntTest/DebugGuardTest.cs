@@ -1,6 +1,5 @@
 #if DEBUG
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Diagnostics;
 using System.Numerics;
 using static AvxUIntTest.UIntUtilKernelTests;

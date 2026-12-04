@@ -3,7 +3,6 @@ extern alias Trial;
 
 using System.Numerics;
 using Candidate = Trial::AvxUInt;
-using static Sandbox::AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulBenchmarks {
     internal static class TrialApiChecks {

@@ -1,7 +1,7 @@
+using BenchmarkDotNet.Attributes;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
-using BenchmarkDotNet.Attributes;
 using MalformedLineException = Microsoft.VisualBasic.FileIO.MalformedLineException;
 using TextFieldParser = Microsoft.VisualBasic.FileIO.TextFieldParser;
 
@@ -21,7 +21,7 @@ namespace AvxUIntMulBenchmarks {
                 }
 
                 var benchmarks = GetBenchmarkDefinitions();
-                Report[] reports = files.Select(path => ReadReport(path, benchmarks)).ToArray();
+                Report[] reports = [.. files.Select(path => ReadReport(path, benchmarks))];
                 WriteReport(output, reports);
                 Console.WriteLine($"Wrote {output} ({reports.Length} CSV files, {reports.Sum(report => report.Rows.Length)} measurements).");
                 return 0;
@@ -47,12 +47,11 @@ namespace AvxUIntMulBenchmarks {
         private static string[] FindReports(string[] inputs) {
             var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
             if (inputs.Length == 0) {
-                return Directory.EnumerateDirectories(AppContext.BaseDirectory)
+                return [.. Directory.EnumerateDirectories(AppContext.BaseDirectory)
                     .Select(directory => Path.Combine(directory, "results"))
                     .Where(Directory.Exists)
                     .SelectMany(directory => Directory.EnumerateFiles(directory, "*" + ReportSuffix))
-                    .Order(comparer)
-                    .ToArray();
+                    .Order(comparer)];
             }
 
             HashSet<string> files = new(comparer);
@@ -68,7 +67,7 @@ namespace AvxUIntMulBenchmarks {
                     throw new FileNotFoundException($"Expected a BenchmarkDotNet report or directory at '{path}'.");
                 }
             }
-            return files.Order(comparer).ToArray();
+            return [.. files.Order(comparer)];
         }
 
         private static Dictionary<string, BenchmarkDefinition> GetBenchmarkDefinitions() {
@@ -83,11 +82,11 @@ namespace AvxUIntMulBenchmarks {
                     }
                 }
                 if (methods.Count != 0) {
-                    string[] parameters = type.GetProperties().Where(property =>
+                    string[] parameters = [.. type.GetProperties().Where(property =>
                         property.IsDefined(typeof(ParamsAttribute), inherit: true) ||
                         property.IsDefined(typeof(ParamsSourceAttribute), inherit: true) ||
                         property.IsDefined(typeof(ParamsAllValuesAttribute), inherit: true))
-                        .Select(property => property.Name).ToArray();
+                        .Select(property => property.Name)];
                     definitions.Add(type.Name.Split('`')[0], new BenchmarkDefinition(methods, parameters));
                 }
             }
@@ -136,14 +135,14 @@ namespace AvxUIntMulBenchmarks {
 
             List<Result> rows = [];
             foreach (var group in measurements.GroupBy(row => (row.Type, row.Input, row.Job, row.Runtime, row.Category))) {
-                Measurement[] baselines = group.Where(row => row.Baseline).Take(2).ToArray();
+                Measurement[] baselines = [.. group.Where(row => row.Baseline).Take(2)];
                 double? baseline = baselines.Length == 1 ? baselines[0].Median : null;
                 rows.AddRange(group.Select(row => new Result(row, baseline is > 0 && row.Median is > 0 ? baseline / row.Median : null)));
             }
             DirectoryInfo directory = new(Path.GetDirectoryName(path)!);
             string run = directory.Name.Equals("results", StringComparison.OrdinalIgnoreCase) && directory.Parent is not null
                 ? directory.Parent.Name : directory.Name;
-            return new Report(path, run, rows.ToArray());
+            return new Report(path, run, [.. rows]);
         }
 
         private static string GetBenchmarkName(string name) {

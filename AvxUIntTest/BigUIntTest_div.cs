@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 
 namespace AvxUIntTest {
@@ -14,7 +13,7 @@ namespace AvxUIntTest {
                 UInt32[] bits = UIntUtil.Random(random, BigUInt<N>.Length, i);
                 UInt32[] bits_swapbit = (UInt32[])bits.Clone();
                 bits_swapbit[random.Next(length)] ^= 1u << random.Next(UIntUtil.UInt32Bits);
-                UInt32[] bits_reverse = bits_swapbit.Reverse().ToArray();
+                UInt32[] bits_reverse = [.. bits_swapbit.Reverse()];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
                 BigUInt<N> b_swapbit = new(bits_swapbit, enable_clone: false);
@@ -123,14 +122,14 @@ namespace AvxUIntTest {
 
             int length = default(N).Value;
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : 1u << random.Next(32)).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : 1u << random.Next(32))];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
                 vs.Add((b, (BigInteger)b));
             }
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : 1u << random.Next(32)).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : 1u << random.Next(32))];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
@@ -183,14 +182,14 @@ namespace AvxUIntTest {
 
             int length = default(N).Value;
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : ~0u).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : ~0u)];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
                 vs.Add((b, (BigInteger)b));
             }
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : ~0u).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : ~0u)];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
@@ -281,11 +280,11 @@ namespace AvxUIntTest {
         public void ArrayDivRemAccumulatesTheQuotientAndReplacesTheDividendWithTheRemainderTest() {
             foreach (ulong divisor in new[] { 3ul, uint.MaxValue, 3ul << 32, (1ul << 32) + 13, 0x80000001ul << 32, (1ul << 63) + 1 }) {
                 BigInteger d = divisor;
-                uint[] denominator = new BigUInt<N8>(divisor).Value.ToArray();
+                uint[] denominator = [.. new BigUInt<N8>(divisor).Value];
                 foreach (BigInteger dividend in new[] { BigInteger.Zero, d - 1, d, 2 * d + 1, (d << 95) + 123 }) {
                     BigInteger expectedQuotient = BigInteger.DivRem(dividend, d, out BigInteger expectedRemainder);
-                    uint[] remainder = BigUInt<N8>.Parse(dividend.ToString()).Value.ToArray();
-                    uint[] quotient = new BigUInt<N8>(uint.MaxValue).Value.ToArray();
+                    uint[] remainder = [.. BigUInt<N8>.Parse(dividend.ToString()).Value];
+                    uint[] quotient = [.. new BigUInt<N8>(uint.MaxValue).Value];
                     Verify(quotient, remainder, (q, r) => UIntUtil.DivRem(q, r, denominator), expectedQuotient, expectedRemainder);
                     Verify(quotient, remainder, (q, r) => UIntUtil.DivRem(q, r, divisor), expectedQuotient, expectedRemainder);
                     Assert.AreEqual(d, (BigInteger)new BigUInt<N8>(denominator, enable_clone: false));
@@ -351,7 +350,7 @@ namespace AvxUIntTest {
                 BigUInt<N8> mixedWidth = new(divisor);
 
                 var result = BigUInt<N65>.DivRem(dividend, sameWidth);
-                var mixed = BigUInt<N8>.DivRem<N65>(dividend, mixedWidth);
+                var mixed = BigUInt<N8>.DivRem(dividend, mixedWidth);
                 Assert.AreEqual(expectedQuotient, (BigInteger)result.q);
                 Assert.AreEqual(expectedRemainder, (BigInteger)result.r);
                 Assert.AreEqual(result.q, dividend / sameWidth);

@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 
 namespace AvxUIntTest {
@@ -7,7 +6,7 @@ namespace AvxUIntTest {
         public static void LeftShiftTest() {
             Random random = new(1234);
 
-            BigInteger maxn = BigUInt<N>.Full; 
+            BigInteger maxn = BigUInt<N>.Full;
 
             for (int sft = 0; sft <= BigUInt<N>.Bits + 128; sft++) {
                 UInt32[] bits = UIntUtil.Random(random, BigUInt<N>.Length, BigUInt<N>.Bits - sft);
@@ -63,7 +62,7 @@ namespace AvxUIntTest {
         public static void LeftBlockShiftTest() {
             Random random = new(1234);
 
-            BigInteger maxn = BigUInt<N>.Full; 
+            BigInteger maxn = BigUInt<N>.Full;
 
             for (int sft = 0; sft <= BigUInt<N>.Length + 4; sft++) {
                 UInt32[] bits = UIntUtil.Random(random, BigUInt<N>.Length, BigUInt<N>.Bits - sft * UIntUtil.UInt32Bits);

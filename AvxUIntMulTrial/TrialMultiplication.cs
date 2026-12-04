@@ -1,5 +1,5 @@
-using System.Runtime.CompilerServices;
 using AvxUIntMulSandbox;
+using System.Runtime.CompilerServices;
 
 namespace AvxUInt {
     internal static class TrialMultiplication {

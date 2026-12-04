@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Runtime.Intrinsics.X86;
 
 namespace AvxUIntTest {

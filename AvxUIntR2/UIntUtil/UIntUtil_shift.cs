@@ -1,6 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
-using System.Runtime.Intrinsics;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using static System.Runtime.Intrinsics.X86.Avx;
 using static System.Runtime.Intrinsics.X86.Avx2;
 
@@ -49,7 +49,7 @@ namespace AvxUInt {
                 Unsafe.Add(ref output, i) = (Unsafe.Add(ref low, i) >> right) | (Unsafe.Add(ref high, i) << left);
             }
         }
-        
+
 #pragma warning disable CA1857
 
         /// <summary>Shift uint32 array v &lt;&lt;= sft</summary>

@@ -7,7 +7,7 @@
                 throw new ArgumentOutOfRangeException(nameof(bits));
             }
 
-            UInt32[] value = (new UInt32[length]).Select((_, idx) => idx < block ? (UInt32)random.NextUInt32() : 0u).ToArray();
+            UInt32[] value = [.. (new UInt32[length]).Select((_, idx) => idx < block ? (UInt32)random.NextUInt32() : 0u)];
 
             if (rem > 0) {
                 value[block] = (UInt32)random.NextUInt32() >> (UIntUtil.UInt32Bits - rem);

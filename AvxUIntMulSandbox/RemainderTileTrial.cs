@@ -20,13 +20,13 @@ namespace AvxUIntMulSandbox {
         internal static void AddProduct<TTail>(Span<uint> destination, ReadOnlySpan<uint> longer,
             ReadOnlySpan<uint> shorter) where TTail : struct {
             int block = Math.Min(longer.Length, MaxColumns);
-            Span<uint> padded = stackalloc uint[block + 2 * Rows + VectorWidth];
-            padded[..Rows].Clear();
+            Span<uint> padded = stackalloc uint[block + 2 * rows + vector_width];
+            padded[..rows].Clear();
 
             for (int offset = 0; offset < longer.Length; offset += block) {
                 int columns = Math.Min(block, longer.Length - offset);
-                longer.Slice(offset, columns).CopyTo(padded[Rows..]);
-                padded[(Rows + columns)..].Clear();
+                longer.Slice(offset, columns).CopyTo(padded[rows..]);
+                padded[(rows + columns)..].Clear();
                 AddColumnBlock<TTail>(destination[offset..], padded, columns, shorter);
             }
         }
@@ -43,18 +43,18 @@ namespace AvxUIntMulSandbox {
 
             for (int row = 0; row < shorter.Length;) {
                 int remaining = shorter.Length - row;
-                int count = typeof(TTail) == typeof(JoinedRows) && remaining < 2 * Rows ? remaining : Math.Min(Rows, remaining);
+                int count = typeof(TTail) == typeof(JoinedRows) && remaining < 2 * rows ? remaining : Math.Min(rows, remaining);
                 ReadOnlySpan<uint> factors = shorter.Slice(row, count);
                 if (factors.ContainsAnyExcept(0u)) {
-                    if (typeof(TTail) == typeof(JoinedRows) && count > Rows && (columns + count) % VectorWidth == 0) {
+                    if (typeof(TTail) == typeof(JoinedRows) && count > rows && (columns + count) % vector_width == 0) {
                         AddVectorTile(destination[row..], padded, columns, factors);
                     }
-                    else if ((count == Rows || count == VectorWidth) && BitOperations.IsPow2(rounded) &&
-                        rounded >= VectorWidth && destination.Length - row >= rounded + count) {
+                    else if ((count == rows || count == vector_width) && BitOperations.IsPow2(rounded) &&
+                        rounded >= vector_width && destination.Length - row >= rounded + count) {
                         AddVectorTile(destination[row..], padded, rounded, factors);
                     }
                     else {
-                        int tileColumns = count == Rows || count == VectorWidth ? rounded : columns;
+                        int tileColumns = count == rows || count == vector_width ? rounded : columns;
                         AddRemainderTile<TTail>(destination[row..], padded, tileColumns, factors);
                     }
                 }
@@ -68,9 +68,9 @@ namespace AvxUIntMulSandbox {
             int width = columns + factors.Length;
             int end = Math.Min(width, destination.Length);
             int offset = 0;
-            for (; offset <= end - VectorWidth; offset += VectorWidth) {
+            for (; offset <= end - vector_width; offset += vector_width) {
                 ColumnSums sums = Accumulate(padded, columns, factors, offset);
-                WriteEight(destination.Slice(offset, VectorWidth), sums, ref high, ref carry);
+                WriteEight(destination.Slice(offset, vector_width), sums, ref high, ref carry);
             }
 
             if (offset == width) {
@@ -80,7 +80,7 @@ namespace AvxUIntMulSandbox {
 
             int count = width - offset;
             if (typeof(TTail) == typeof(ScalarTriangle) && count <= 4 && factors.Length >= count - 1) {
-                AddScalarTriangle(destination[offset..], padded[..(Rows + columns)], factors, count, high, carry);
+                AddScalarTriangle(destination[offset..], padded[..(rows + columns)], factors, count, high, carry);
                 return;
             }
 
@@ -89,13 +89,13 @@ namespace AvxUIntMulSandbox {
                 WriteFixedLanes(destination.Slice(offset, width - offset), tail, ref high, ref carry);
                 AddCarry(destination[width..], carry);
             }
-            else if (destination.Length - offset >= VectorWidth) {
-                WriteEight(destination.Slice(offset, VectorWidth), tail, ref high, ref carry);
-                AddCarry(destination[(offset + VectorWidth)..], carry);
+            else if (destination.Length - offset >= vector_width) {
+                WriteEight(destination.Slice(offset, vector_width), tail, ref high, ref carry);
+                AddCarry(destination[(offset + vector_width)..], carry);
             }
             else {
                 // Use the same vector writer when the result ends inside this vector.
-                Span<uint> scratch = stackalloc uint[VectorWidth];
+                Span<uint> scratch = stackalloc uint[vector_width];
                 Span<uint> remaining = destination[offset..];
                 remaining.CopyTo(scratch);
                 scratch[remaining.Length..].Clear();
@@ -141,9 +141,9 @@ namespace AvxUIntMulSandbox {
             ref uint source = ref MemoryMarshal.GetReference(padded);
             ref uint right = ref MemoryMarshal.GetReference(factors);
             int first = Math.Max(0, offset - columns + 1);
-            int end = Math.Min(factors.Length, offset + VectorWidth);
+            int end = Math.Min(factors.Length, offset + vector_width);
             for (int j = first; j < end; j++) {
-                Vector256<uint> values = Vector256.LoadUnsafe(ref source, (nuint)(Rows + offset - j));
+                Vector256<uint> values = Vector256.LoadUnsafe(ref source, (nuint)(rows + offset - j));
                 Vector256<uint> factor = Vector256.Create(Unsafe.Add(ref right, j));
                 Vector256<ulong> even = Avx2.Multiply(values, factor);
                 Vector256<ulong> odd = Avx2.Multiply(Avx2.ShiftRightLogical(values.AsUInt64(), 32).AsUInt32(), factor);

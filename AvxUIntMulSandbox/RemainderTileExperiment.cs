@@ -1,10 +1,9 @@
 extern alias R2;
-
 using System.Diagnostics;
 using System.Numerics;
+using static AvxUIntMulSandbox.LimbData;
 using Radix2Avx2 = R2::AvxUIntR2.UIntUtil.Radix2Avx2;
 using Radix2Multiplier = R2::AvxUIntR2.UIntUtil.Radix2Multiplier;
-using static AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulSandbox {
     internal static class RemainderTileExperiment {
@@ -111,7 +110,7 @@ namespace AvxUIntMulSandbox {
                 Random random = new(Seed);
                 uint[] left = RandomLimbs(random, columns), right = RandomLimbs(random, rows);
                 uint[] output = new uint[columns + rows + spareLimbs];
-                double[][] times = methods.Select(_ => new double[Samples]).ToArray();
+                double[][] times = [.. methods.Select(_ => new double[Samples])];
                 int iterations = 128;
                 foreach ((_, Kernel? run) in methods) {
                     Measure(run, output, left, right, iterations);

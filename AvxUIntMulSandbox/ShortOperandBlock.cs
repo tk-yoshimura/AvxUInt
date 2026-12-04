@@ -8,6 +8,6 @@ namespace AvxUIntMulSandbox {
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void Multiply(uint[] destination, uint[] left, uint[] right) =>
-            Radix2Multiplier.Multiply<ShortOperandBlock>(destination, left, right, Radix2Multiplier.RecursionThreshold);
+            Radix2Multiplier.Multiply<ShortOperandBlock>(destination, left, right, Radix2Multiplier.recursion_threshold);
     }
 }

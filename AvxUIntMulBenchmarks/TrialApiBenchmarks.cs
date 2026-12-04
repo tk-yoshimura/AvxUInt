@@ -1,14 +1,12 @@
+extern alias R2;
 extern alias Sandbox;
 extern alias Trial;
-extern alias R2;
-
-using System.Numerics;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
+using System.Numerics;
 using Baseline = AvxUInt;
 using Candidate = Trial::AvxUInt;
 using Radix2 = R2::AvxUInt;
-using static Sandbox::AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulBenchmarks {
     [MemoryDiagnoser]

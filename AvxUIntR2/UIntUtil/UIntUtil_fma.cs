@@ -1,6 +1,5 @@
-﻿using System.Runtime.Intrinsics;
-
-using AvxUIntR2.UIntUtil;
+﻿using AvxUIntR2.UIntUtil;
+using System.Runtime.Intrinsics;
 
 namespace AvxUInt {
     internal static partial class UIntUtil {

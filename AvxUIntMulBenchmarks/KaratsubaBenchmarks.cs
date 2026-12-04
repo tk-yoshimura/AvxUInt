@@ -1,10 +1,8 @@
 extern alias Sandbox;
-
-using System.Numerics;
 using BenchmarkDotNet.Attributes;
+using System.Numerics;
 using KaratsubaMultiplier = Sandbox::AvxUIntMulSandbox.KaratsubaMultiplier;
 using UIntUtil = Sandbox::AvxUInt.UIntUtil;
-using static Sandbox::AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulBenchmarks {
     [MemoryDiagnoser]

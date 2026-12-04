@@ -1,11 +1,10 @@
 extern alias R2;
-
-using System.Numerics;
-using System.Runtime.Intrinsics.X86;
 using AvxUInt;
 using AvxUIntMulSandbox;
-using Radix2Multiplier = R2::AvxUIntR2.UIntUtil.Radix2Multiplier;
+using System.Numerics;
+using System.Runtime.Intrinsics.X86;
 using static AvxUIntMulSandbox.LimbData;
+using Radix2Multiplier = R2::AvxUIntR2.UIntUtil.Radix2Multiplier;
 
 if (!Avx2.IsSupported || !Lzcnt.IsSupported) {
     Console.Error.WriteLine("The baseline requires AVX2 and LZCNT.");

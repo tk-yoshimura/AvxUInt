@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Globalization;
 using System.Numerics;
 using System.Reflection;
@@ -39,7 +38,7 @@ namespace AvxUIntTest {
                 var operation = BindKernel<Action<uint, uint, uint[], uint[]>>(
                     name, typeof(uint), typeof(uint), typeof(uint[]), typeof(uint[]));
                 BigUInt<Pow2.N16> initial = sign > 0 ? new(42u) : BigUInt<Pow2.N16>.Full;
-                uint[] destination = initial.Value.ToArray();
+                uint[] destination = [.. initial.Value];
 
                 Assert.ThrowsExactly<OverflowException>(() => operation(fittingOffset + 1, digits, destination, source), name);
                 CollectionAssert.AreEqual(initial.Value.ToArray(), destination, name);
@@ -60,7 +59,7 @@ namespace AvxUIntTest {
             ];
 
             foreach (BigInteger value in values) {
-                uint[] limbs = BigUInt<Pow2.N8>.Parse(value.ToString(CultureInfo.InvariantCulture)).Value.ToArray();
+                uint[] limbs = [.. BigUInt<Pow2.N8>.Parse(value.ToString(CultureInfo.InvariantCulture)).Value];
                 int bitLength = (int)value.GetBitLength();
                 uint digits = (uint)((bitLength + 31) / 32);
                 int shift = bitLength - 32;

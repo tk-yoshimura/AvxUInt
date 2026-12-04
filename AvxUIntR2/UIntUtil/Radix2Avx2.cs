@@ -6,36 +6,36 @@ using System.Runtime.Intrinsics.X86;
 
 namespace AvxUIntR2.UIntUtil {
     internal static class Radix2Avx2 {
-        private const int Columns = 128;
-        internal const int Rows = 16;
-        internal const int VectorWidth = 8;
+        private const int columns = 128;
+        internal const int rows = 16;
+        internal const int vector_width = 8;
 
         // The caller supplies the full-width destination. Each tile adds at its own limb offset.
         internal static void AddProduct(Span<uint> destination, ReadOnlySpan<uint> longer, ReadOnlySpan<uint> shorter) {
             int count = longer.Length;
-            if (count > Columns || BitOperations.IsPow2(count)) {
+            if (count > columns || BitOperations.IsPow2(count)) {
                 AddProductByPowerOfTwoColumns(destination, longer, shorter);
                 return;
             }
 
             // Sharing one column block avoids overlapping work at a split inside the remainder tile.
-            Span<uint> padded = stackalloc uint[count + 2 * Rows + VectorWidth];
-            padded[..Rows].Clear();
+            Span<uint> padded = stackalloc uint[count + 2 * rows + vector_width];
+            padded[..rows].Clear();
             AddRemainingColumns(destination, padded, longer, shorter);
         }
 
         internal static void AddProductByPowerOfTwoColumns(Span<uint> destination, ReadOnlySpan<uint> longer,
             ReadOnlySpan<uint> shorter) {
-            int block = 1 << BitOperations.Log2((uint)Math.Min(longer.Length, Columns));
+            int block = 1 << BitOperations.Log2((uint)Math.Min(longer.Length, columns));
             // Padding makes each shifted input load valid, including the final partial vector.
-            Span<uint> padded = stackalloc uint[block + 2 * Rows + VectorWidth];
-            padded[..Rows].Clear();
+            Span<uint> padded = stackalloc uint[block + 2 * rows + vector_width];
+            padded[..rows].Clear();
 
             int offset = 0;
-            if (block >= VectorWidth) {
+            if (block >= vector_width) {
                 for (; offset <= longer.Length - block; offset += block) {
-                    longer.Slice(offset, block).CopyTo(padded[Rows..]);
-                    padded[(Rows + block)..].Clear();
+                    longer.Slice(offset, block).CopyTo(padded[rows..]);
+                    padded[(rows + block)..].Clear();
                     AddColumnBlock(destination[offset..], padded, block, shorter, complete: true);
                 }
             }
@@ -47,25 +47,25 @@ namespace AvxUIntR2.UIntUtil {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static void AddRemainingColumns(Span<uint> destination, Span<uint> padded,
             ReadOnlySpan<uint> longer, ReadOnlySpan<uint> shorter) {
-            longer.CopyTo(padded[Rows..]);
-            padded[(Rows + longer.Length)..].Clear();
+            longer.CopyTo(padded[rows..]);
+            padded[(rows + longer.Length)..].Clear();
             AddColumnBlock(destination, padded, longer.Length, shorter, complete: false);
         }
 
         private static void AddColumnBlock(Span<uint> destination, Span<uint> padded, int columns,
             ReadOnlySpan<uint> shorter, bool complete) {
-            for (int row = 0; row < shorter.Length; row += Rows) {
+            for (int row = 0; row < shorter.Length; row += rows) {
                 int remaining = shorter.Length - row;
-                int count = Math.Min(Rows, remaining);
+                int count = Math.Min(rows, remaining);
                 ReadOnlySpan<uint> factors = shorter.Slice(row, count);
                 if (!factors.ContainsAnyExcept(0u)) {
                     continue;
                 }
 
                 // Accumulate the last partial row block with the preceding block to write their overlap once.
-                if (remaining is > Rows and < 2 * Rows && shorter[(row + Rows)..].ContainsAnyExcept(0u)) {
+                if (remaining is > rows and < 2 * rows && shorter[(row + rows)..].ContainsAnyExcept(0u)) {
                     ReadOnlySpan<uint> joined = shorter[row..];
-                    if ((columns + remaining) % VectorWidth == 0) {
+                    if ((columns + remaining) % vector_width == 0) {
                         AddVectorTile(destination[row..], padded, columns, joined);
                     }
                     else {
@@ -74,7 +74,7 @@ namespace AvxUIntR2.UIntUtil {
                     return;
                 }
 
-                if (complete && (count == Rows || count == VectorWidth)) {
+                if (complete && (count == rows || count == vector_width)) {
                     AddVectorTile(destination[row..], padded, columns, factors);
                 }
                 else {
@@ -88,9 +88,9 @@ namespace AvxUIntR2.UIntUtil {
             ReadOnlySpan<uint> factors) {
             ulong high = 0, carry = 0;
             int width = columns + factors.Length;
-            for (int offset = 0; offset < width; offset += VectorWidth) {
+            for (int offset = 0; offset < width; offset += vector_width) {
                 ColumnSums sums = Accumulate(padded, columns, factors, offset);
-                WriteEight(destination.Slice(offset, VectorWidth), sums, ref high, ref carry);
+                WriteEight(destination.Slice(offset, vector_width), sums, ref high, ref carry);
             }
             AddCarry(destination[width..], carry);
         }
@@ -100,9 +100,9 @@ namespace AvxUIntR2.UIntUtil {
             ulong high = 0, carry = 0;
             int width = columns + factors.Length;
             int offset = 0;
-            for (; offset <= width - VectorWidth; offset += VectorWidth) {
+            for (; offset <= width - vector_width; offset += vector_width) {
                 ColumnSums sums = Accumulate(padded, columns, factors, offset);
-                WriteEight(destination.Slice(offset, VectorWidth), sums, ref high, ref carry);
+                WriteEight(destination.Slice(offset, vector_width), sums, ref high, ref carry);
             }
             if (offset != width) {
                 ColumnSums sums = Accumulate(padded, columns, factors, offset);
@@ -130,9 +130,9 @@ namespace AvxUIntR2.UIntUtil {
             ref uint right = ref MemoryMarshal.GetReference(factors);
             // Visit only overlapping factors, so every shifted load stays within the column padding.
             int first = Math.Max(0, offset - columns + 1);
-            int end = Math.Min(factors.Length, offset + VectorWidth);
+            int end = Math.Min(factors.Length, offset + vector_width);
             for (int j = first; j < end; j++) {
-                Vector256<uint> values = Vector256.LoadUnsafe(ref source, (nuint)(Rows + offset - j));
+                Vector256<uint> values = Vector256.LoadUnsafe(ref source, (nuint)(rows + offset - j));
                 Vector256<uint> factor = Vector256.Create(Unsafe.Add(ref right, j));
                 Vector256<ulong> even = Avx2.Multiply(values, factor);
                 Vector256<ulong> odd = Avx2.Multiply(Avx2.ShiftRightLogical(values.AsUInt64(), 32).AsUInt32(), factor);

@@ -1,7 +1,4 @@
 extern alias Sandbox;
-
-using static Sandbox::AvxUIntMulSandbox.LimbData;
-
 namespace AvxUIntMulBenchmarks {
     internal static class BenchmarkOperands {
         internal static (uint[] Left, uint[] Right) Create(string shape) {

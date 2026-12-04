@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 using System.Runtime.Intrinsics;
 
@@ -8,16 +7,16 @@ namespace AvxUIntTest {
         public static void ZerosetTest() {
             uint length = (uint)default(N).Value;
 
-            UInt32[] n1 = BigUInt<N>.Full.Value.ToArray();
+            UInt32[] n1 = [.. BigUInt<N>.Full.Value];
             UIntUtil.Zeroset(n1);
 
-            UInt32[] n2 = BigUInt<N>.Full.Value.ToArray();
+            UInt32[] n2 = [.. BigUInt<N>.Full.Value];
             UIntUtil.Zeroset(n2, 1, length - 1u);
 
-            UInt32[] n3 = BigUInt<N>.Full.Value.ToArray();
+            UInt32[] n3 = [.. BigUInt<N>.Full.Value];
             UIntUtil.Zeroset(n3, 2, 1);
 
-            UInt32[] n4 = BigUInt<N>.Full.Value.ToArray();
+            UInt32[] n4 = [.. BigUInt<N>.Full.Value];
             UIntUtil.Zeroset(n4, 3, 0);
 
             CollectionAssert.AreEqual(new UInt32[length], n1);

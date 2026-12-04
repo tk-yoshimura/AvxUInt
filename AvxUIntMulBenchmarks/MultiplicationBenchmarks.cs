@@ -1,11 +1,9 @@
 extern alias Sandbox;
-
-using System.Numerics;
 using AvxUInt;
 using BenchmarkDotNet.Attributes;
+using System.Numerics;
 using ScalarSchoolbook = Sandbox::AvxUIntMulSandbox.ScalarSchoolbook;
 using UIntUtil = Sandbox::AvxUInt.UIntUtil;
-using static Sandbox::AvxUIntMulSandbox.LimbData;
 
 namespace AvxUIntMulBenchmarks {
     [MemoryDiagnoser]
