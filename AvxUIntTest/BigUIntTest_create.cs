@@ -5,6 +5,19 @@ namespace AvxUIntTest {
     [TestClass]
     public class CreateTests {
         [TestMethod]
+        public void RandomLimbGenerationRespectsTheBitCapacityTest() {
+            Random random = new(1234);
+            CollectionAssert.AreEqual(new uint[2], UIntUtil.Random(random, 2, 0));
+            uint[] partial = UIntUtil.Random(random, 2, 63);
+            Assert.AreEqual(2, partial.Length);
+            Assert.AreEqual(0u, partial[1] >> 31);
+            Assert.AreEqual(2, UIntUtil.Random(random, 2, 64).Length);
+
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UIntUtil.Random(random, 2, 65));
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UIntUtil.Random(random, 2, 96));
+        }
+
+        [TestMethod]
         public void InvalidWidthsFailTypeInitializationTest() {
             var tooShort = Assert.ThrowsExactly<TypeInitializationException>(() => { _ = BigUInt<BelowMinimum>.Length; });
             var tooLong = Assert.ThrowsExactly<TypeInitializationException>(() => { _ = BigUInt<AboveMaximum>.Length; });

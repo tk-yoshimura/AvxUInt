@@ -284,6 +284,27 @@ namespace AvxUIntTest {
     [TestClass]
     public class FusedInPlaceTests {
         [TestMethod]
+        public void ScalarFusedOperationsTreatAnEmptyMultiplicandAsZeroTest() {
+            uint[] empty = [];
+            uint[] accumulator = [uint.MaxValue, 0x80000000u, 9u];
+            uint[] original = (uint[])accumulator.Clone();
+            const ulong twoLimbs = (1ul << 32) + 3;
+
+            UIntUtil.Fma(accumulator, empty, 7u);
+            CollectionAssert.AreEqual(original, accumulator);
+            UIntUtil.Fms(accumulator, empty, 7u);
+            CollectionAssert.AreEqual(original, accumulator);
+            UIntUtil.Fma(accumulator, empty, twoLimbs);
+            CollectionAssert.AreEqual(original, accumulator);
+            UIntUtil.Fms(accumulator, empty, twoLimbs);
+            CollectionAssert.AreEqual(original, accumulator);
+
+            UIntUtil.Fma(empty, empty, 7u);
+            UIntUtil.Fms(empty, empty, 7u);
+            Assert.AreEqual(0, empty.Length);
+        }
+
+        [TestMethod]
         public void FixedWidthOverloadsUpdateTheAccumulatorTest() {
             const ulong wideFactor = (1ul << 32) + 3u;
             BigUInt<N4> a = new(17u), b = new(wideFactor);

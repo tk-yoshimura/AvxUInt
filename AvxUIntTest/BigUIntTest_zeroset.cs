@@ -1,6 +1,7 @@
 using AvxUInt;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
+using System.Runtime.Intrinsics;
 
 namespace AvxUIntTest {
     public static class ZerosetTests<N> where N : struct, IConstant {
@@ -50,6 +51,30 @@ namespace AvxUIntTest {
 
     [TestClass]
     public class ZerosetTests {
+        [TestMethod]
+        public void ClearingAndShiftingAnEmptyLimbBufferRespectItsWidthTest() {
+            uint[] empty = [];
+            UIntUtil.Zeroset(empty);
+            UIntUtil.Zeroset(empty, 0, 0);
+            UIntUtil.LeftBlockShift(empty, 0, check_overflow: true);
+            UIntUtil.LeftShift(empty, 1);
+            UIntUtil.RightShift(empty, 1);
+            Assert.AreEqual(0, empty.Length);
+
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UIntUtil.Zeroset(empty, 0, 1));
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.LeftBlockShift(empty, 1, check_overflow: true));
+        }
+
+        [TestMethod]
+        public void LowerVectorMaskSetsExactlyTheRequestedNumberOfLanesTest() {
+            for (uint count = 0; count <= UIntUtil.MM256UInt32s; count++) {
+                Vector256<uint> mask = UIntUtil.Mask256.Lower(count);
+                for (int lane = 0; lane < Vector256<uint>.Count; lane++) {
+                    Assert.AreEqual(lane < count ? uint.MaxValue : 0u, mask.GetElement(lane), $"count={count}, lane={lane}");
+                }
+            }
+        }
+
         [TestMethod]
         public void ZerosetN8Test() {
             ZerosetTests<N4>.ZerosetTest();

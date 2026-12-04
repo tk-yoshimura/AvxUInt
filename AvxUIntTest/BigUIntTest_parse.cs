@@ -38,6 +38,16 @@ namespace AvxUIntTest {
     [TestClass]
     public class ParseTests {
         [TestMethod]
+        public void DecimalGrammarRejectsSignsAndEmbeddedLineEndingsTest() {
+            foreach (string invalid in new[] { "+42", "-42", " 42", "42 ", "42\n7", "42\n\n", "42\r\n", "\n" }) {
+                Assert.ThrowsExactly<FormatException>(() => BigUInt<N4>.Parse(invalid));
+                Assert.IsFalse(BigUInt<N4>.TryParse(invalid, out BigUInt<N4> result));
+                Assert.IsTrue(result.IsZero);
+            }
+            Assert.AreEqual(new BigUInt<N4>(42u), BigUInt<N4>.Parse("42\n"));
+        }
+
+        [TestMethod]
         public void DecimalInputBeyondTheLengthLimitDistinguishesOverflowFromInvalidTextTest() {
             string tooWide = new('9', 80);
             Assert.ThrowsExactly<OverflowException>(() => BigUInt<N4>.Parse(tooWide));

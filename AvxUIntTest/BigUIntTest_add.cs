@@ -290,6 +290,22 @@ namespace AvxUIntTest {
     [TestClass]
     public class AddTests {
         [TestMethod]
+        public void EmptyLimbBufferOnlyRepresentsZeroForScalarArithmeticTest() {
+            uint[] empty = [];
+            UIntUtil.Add(empty, 0u);
+            UIntUtil.Add(empty, 0ul);
+            UIntUtil.Sub(empty, 0u);
+            UIntUtil.Sub(empty, 0ul);
+            Assert.AreEqual(0, empty.Length);
+
+            const ulong twoLimbs = (1ul << 32) + 1;
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Add(empty, 1u));
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Add(empty, twoLimbs));
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Sub(empty, 1u));
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Sub(empty, twoLimbs));
+        }
+
+        [TestMethod]
         public void LimbAdditionRejectsASourceWiderThanItsDestinationTest() {
             uint[] destination = [3u, 0u, 0u, 0u], source = [0u, 0u, 0u, 0u, 1u];
             Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Add(destination, source));
