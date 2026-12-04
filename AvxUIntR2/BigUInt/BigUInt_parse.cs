@@ -98,10 +98,6 @@ namespace AvxUInt {
             UInt32[] bin = new UInt32[Length];
 
             for (int j = dec.Length - 1; j >= 0; j--) {
-                if (bin_digits > Length) {
-                    throw new OverflowException();
-                }
-
                 UInt32 carry = dec[j];
 
                 for (int i = 0; i < bin_digits; i++) {
@@ -115,17 +111,7 @@ namespace AvxUInt {
                         throw new OverflowException();
                     }
 
-                    (carry, bin[bin_digits]) = UIntUtil.Unpack(carry);
-                    bin_digits++;
-
-                    if (carry > 0) {
-                        if (bin_digits >= Length) {
-                            throw new OverflowException();
-                        }
-
-                        bin[bin_digits] = carry;
-                        bin_digits++;
-                    }
+                    bin[bin_digits++] = carry;
                 }
             }
 

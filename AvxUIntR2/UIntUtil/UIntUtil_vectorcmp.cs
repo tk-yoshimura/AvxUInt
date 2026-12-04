@@ -21,14 +21,6 @@ namespace AvxUInt {
             return lt;
         }
 
-        /// <summary>Comparate uint32 array a != b</summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector256<UInt32> CompareNotEqual(Vector256<UInt32> x, Vector256<UInt32> y) {
-            Vector256<UInt32> neq = Xor(CompareEqual(x, y), Vector256.Create(~0u));
-
-            return neq;
-        }
-
         /// <summary>Judge all zero vector</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsAllZero(Vector256<UInt32> x) => TestZ(x, x);

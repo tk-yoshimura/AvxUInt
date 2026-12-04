@@ -73,11 +73,13 @@ namespace AvxUIntTest {
         public void LegacyDecimalParserHandlesZeroAndNineDigitChunkBoundariesTest() {
             var parse = BindKernel<Func<string, uint[]>>(typeof(BigUInt<Pow2.N8>), "ParseLegacyText", typeof(string));
             BigInteger radix = BigInteger.Pow(10, 9);
-            foreach (BigInteger value in new[] { BigInteger.Zero, radix - 1, radix, radix + 1, radix * radix + 7 }) {
+            BigInteger limit = BigInteger.One << BigUInt<Pow2.N8>.Bits;
+            foreach (BigInteger value in new[] { BigInteger.Zero, radix - 1, radix, radix + 1, radix * radix + 7, limit - 1 }) {
                 string digits = value.ToString(CultureInfo.InvariantCulture);
                 Assert.AreEqual(value, (BigInteger)new BigUInt<Pow2.N8>(parse(digits), enable_clone: false));
                 Assert.AreEqual(value, (BigInteger)new BigUInt<Pow2.N8>(parse("000" + digits), enable_clone: false));
             }
+            Assert.ThrowsExactly<OverflowException>(() => parse(limit.ToString(CultureInfo.InvariantCulture)));
         }
 
         internal static T BindKernel<T>(string name, params Type[] parameterTypes) where T : Delegate =>

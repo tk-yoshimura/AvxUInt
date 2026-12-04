@@ -72,8 +72,9 @@ namespace AvxUInt {
                 Fms(sft_block, digits_b, arr_a, arr_b, n);
             }
 
+            // The remainder has at most the divisor's bit length when the loop ends.
             digits_a = length - offset_r / UInt32Bits;
-            if (digits_a > digits_b || ((digits_a == digits_b) && GreaterThanOrEqual(digits_a, arr_a, arr_b))) {
+            if (digits_a == digits_b && GreaterThanOrEqual(digits_a, arr_a, arr_b)) {
                 if (arr_q is not null) {
                     Add(arr_q, 1u);
                 }
