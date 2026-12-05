@@ -7,7 +7,7 @@ using static System.Runtime.Intrinsics.X86.Avx2;
 
 namespace AvxUInt {
     internal static partial class UIntUtil {
-        private const uint AllLanesEqual = (1u << (int)MM256UInt32s) - 1u;
+        private const uint all_lanes_equal = (1u << (int)MM256UInt32s) - 1u;
 
         /// <summary>Compare two equal-width uint32 arrays from the most significant limb.</summary>
         internal static int Compare(UInt32[] arr_a, UInt32[] arr_b) =>
@@ -62,7 +62,7 @@ namespace AvxUInt {
                 Vector256<UInt32> midLow = EqualAt(ref left, ref right, remaining - 3 * width);
                 Vector256<UInt32> low = EqualAt(ref left, ref right, remaining - 4 * width);
                 remaining -= 4 * width;
-                if (((high & midHigh) & (midLow & low)).ExtractMostSignificantBits() != AllLanesEqual) {
+                if (((high & midHigh) & (midLow & low)).ExtractMostSignificantBits() != all_lanes_equal) {
                     uint equal = (high.ExtractMostSignificantBits() << (3 * width)) |
                         (midHigh.ExtractMostSignificantBits() << (2 * width)) |
                         (midLow.ExtractMostSignificantBits() << width) | low.ExtractMostSignificantBits();
@@ -85,7 +85,7 @@ namespace AvxUInt {
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static uint DifferenceMask(ref UInt32 left, ref UInt32 right, int offset) =>
-            AllLanesEqual ^ EqualAt(ref left, ref right, offset).ExtractMostSignificantBits();
+            all_lanes_equal ^ EqualAt(ref left, ref right, offset).ExtractMostSignificantBits();
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static Vector256<UInt32> EqualAt(ref UInt32 left, ref UInt32 right, int offset) =>

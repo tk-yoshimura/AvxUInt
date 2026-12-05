@@ -82,17 +82,33 @@ namespace AvxUInt {
             }
         }
 
-        /// <summary>Return the remainder and optionally write the quotient to a zeroed destination.</summary>
-        internal static UInt32 DivideByUInt32(UInt32[] dividend, UInt32 divisor, UInt32[]? quotient = null) {
+        /// <summary>Return the remainder.</summary>
+        internal static UInt32 DivideByUInt32(UInt32[] dividend, UInt32 divisor) {
             int digits = (int)Digits(dividend);
             if (digits == 0) {
                 return 0;
             }
             if (digits == 1) {
-                (UInt32 digit, UInt32 residual) = Math.DivRem(dividend[0], divisor);
-                if (quotient is not null) {
-                    quotient[0] = digit;
-                }
+                return dividend[0] % divisor;
+            }
+
+            UInt64 reciprocal = UInt64.MaxValue / divisor;
+            UInt64 remainder = 0;
+            for (int i = digits - 1; i >= 0; i--) {
+                UInt64 numerator = (remainder << UInt32Bits) | dividend[i];
+                DivideWordByUInt32(numerator, divisor, reciprocal, out remainder);
+            }
+            return (UInt32)remainder;
+        }
+
+        /// <summary>Return the remainder and write the quotient to a zeroed destination.</summary>
+        internal static UInt32 DivideByUInt32(UInt32[] dividend, UInt32 divisor, UInt32[] quotient) {
+            int digits = (int)Digits(dividend);
+            if (digits == 0) {
+                return 0;
+            }
+            if (digits == 1) {
+                (quotient[0], UInt32 residual) = Math.DivRem(dividend[0], divisor);
                 return residual;
             }
 
@@ -100,22 +116,55 @@ namespace AvxUInt {
             UInt64 remainder = 0;
             for (int i = digits - 1; i >= 0; i--) {
                 UInt64 numerator = (remainder << UInt32Bits) | dividend[i];
-                // The reciprocal is within one of 2^64 / divisor, so the quotient needs at most one correction.
-                UInt64 digit = Math.BigMul(numerator, reciprocal, out _);
-                remainder = numerator - digit * divisor;
-                if (remainder >= divisor) {
-                    digit++;
-                    remainder -= divisor;
-                }
-                if (quotient is not null) {
-                    quotient[i] = (UInt32)digit;
-                }
+                quotient[i] = DivideWordByUInt32(numerator, divisor, reciprocal, out remainder);
             }
             return (UInt32)remainder;
         }
 
-        /// <summary>Return the remainder and optionally write the quotient to a zeroed destination.</summary>
-        internal static UInt64 DivideByUInt64(UInt32[] dividend, UInt64 divisor, UInt32[]? quotient = null) {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static UInt32 DivideWordByUInt32(UInt64 numerator, UInt32 divisor, UInt64 reciprocal, out UInt64 remainder) {
+            // The reciprocal is within one of 2^64 / divisor, so the quotient needs at most one correction.
+            UInt64 digit = Math.BigMul(numerator, reciprocal, out _);
+            remainder = numerator - digit * divisor;
+            if (remainder >= divisor) {
+                digit++;
+                remainder -= divisor;
+            }
+            return (UInt32)digit;
+        }
+
+        /// <summary>Return the remainder.</summary>
+        internal static UInt64 DivideByUInt64(UInt32[] dividend, UInt64 divisor) {
+            int digits = (int)Digits(dividend);
+            if (digits == 0) {
+                return 0;
+            }
+            if (digits <= 2) {
+                UInt64 numerator = digits == 2 ? Pack(dividend[1], dividend[0]) : dividend[0];
+                return numerator % divisor;
+            }
+
+            (UInt64 normalizedDivisor, UInt64 inverse, int shift) = NormalizeUInt64Divisor(divisor);
+            int carryShift = UInt64Bits - shift;
+            // The mask suppresses cross-word bits when a 64-bit shift wraps to zero.
+            UInt64 carryMask = shift == 0 ? 0uL : UInt64.MaxValue;
+
+            int index = (digits - 1) & ~1;
+            UInt64 upper = index + 1 < digits ? Pack(dividend[index + 1], dividend[index]) : dividend[index];
+            UInt64 remainder = (upper >> carryShift) & carryMask;
+            for (; index >= 2; index -= 2) {
+                UInt64 lower = Pack(dividend[index - 1], dividend[index - 2]);
+                UInt64 word = (upper << shift) | ((lower >> carryShift) & carryMask);
+                DivideNormalizedWord(remainder, word, normalizedDivisor, inverse, out remainder);
+                upper = lower;
+            }
+
+            DivideNormalizedWord(remainder, upper << shift, normalizedDivisor, inverse, out remainder);
+            return remainder >> shift;
+        }
+
+        /// <summary>Return the remainder and write the quotient to a zeroed destination.</summary>
+        internal static UInt64 DivideByUInt64(UInt32[] dividend, UInt64 divisor, UInt32[] quotient) {
             int digits = (int)Digits(dividend);
             if (digits == 0) {
                 return 0;
@@ -123,22 +172,17 @@ namespace AvxUInt {
             if (digits <= 2) {
                 UInt64 numerator = digits == 2 ? Pack(dividend[1], dividend[0]) : dividend[0];
                 (UInt64 digit, UInt64 residual) = Math.DivRem(numerator, divisor);
-                if (quotient is not null) {
-                    quotient[0] = unchecked((UInt32)digit);
-                    if (digits == 2) {
-                        quotient[1] = (UInt32)(digit >> UInt32Bits);
-                    }
+                quotient[0] = unchecked((UInt32)digit);
+                if (digits == 2) {
+                    quotient[1] = (UInt32)(digit >> UInt32Bits);
                 }
                 return residual;
             }
 
-            int shift = (int)LeadingZeroCount(divisor);
+            (UInt64 normalizedDivisor, UInt64 inverse, int shift) = NormalizeUInt64Divisor(divisor);
             int carryShift = UInt64Bits - shift;
             // The mask suppresses cross-word bits when a 64-bit shift wraps to zero.
             UInt64 carryMask = shift == 0 ? 0uL : UInt64.MaxValue;
-            UInt64 normalizedDivisor = divisor << shift;
-            // A normalized divisor has its high bit set. Its full reciprocal is 2^64 plus this low word.
-            UInt64 inverse = unchecked((UInt64)(UInt128.MaxValue / normalizedDivisor));
 
             int index = (digits - 1) & ~1;
             UInt64 upper = index + 1 < digits ? Pack(dividend[index + 1], dividend[index]) : dividend[index];
@@ -147,20 +191,25 @@ namespace AvxUInt {
                 UInt64 lower = Pack(dividend[index - 1], dividend[index - 2]);
                 UInt64 word = (upper << shift) | ((lower >> carryShift) & carryMask);
                 UInt64 digit = DivideNormalizedWord(remainder, word, normalizedDivisor, inverse, out remainder);
-                if (quotient is not null) {
-                    quotient[index] = unchecked((UInt32)digit);
-                    if (index + 1 < digits) {
-                        quotient[index + 1] = (UInt32)(digit >> UInt32Bits);
-                    }
+                quotient[index] = unchecked((UInt32)digit);
+                if (index + 1 < digits) {
+                    quotient[index + 1] = (UInt32)(digit >> UInt32Bits);
                 }
                 upper = lower;
             }
 
             UInt64 leastSignificant = DivideNormalizedWord(remainder, upper << shift, normalizedDivisor, inverse, out remainder);
-            if (quotient is not null) {
-                (quotient[1], quotient[0]) = Unpack(leastSignificant);
-            }
+            (quotient[1], quotient[0]) = Unpack(leastSignificant);
             return remainder >> shift;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static (UInt64 Divisor, UInt64 Inverse, int Shift) NormalizeUInt64Divisor(UInt64 divisor) {
+            int shift = (int)LeadingZeroCount(divisor);
+            UInt64 normalizedDivisor = divisor << shift;
+            // A normalized divisor has its high bit set. Its full reciprocal is 2^64 plus this low word.
+            UInt64 inverse = unchecked((UInt64)(UInt128.MaxValue / normalizedDivisor));
+            return (normalizedDivisor, inverse, shift);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

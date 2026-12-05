@@ -374,6 +374,7 @@ namespace AvxUIntTest {
             BigUInt<Pow2.N256>[] inputs = [
                 BigUInt<Pow2.N256>.Zero,
                 new(7u),
+                new(0x1122334455667788ul),
                 new(new uint[] { uint.MaxValue, 0u, 0x80000000u }, offset: 0),
                 BigUInt<Pow2.N256>.Full,
             ];

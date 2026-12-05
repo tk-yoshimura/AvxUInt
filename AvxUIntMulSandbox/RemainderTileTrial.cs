@@ -158,19 +158,19 @@ namespace AvxUIntMulSandbox {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static void WriteFixedLanes(Span<uint> output, ColumnSums sums, ref ulong high, ref ulong carry) {
             ref uint first = ref MemoryMarshal.GetReference(output);
-            WriteLimb(ref first, sums.EvenLow.GetElement(0), sums.EvenHigh.GetElement(0), ref high, ref carry);
+            WriteLimb(ref first, sums.even_low.GetElement(0), sums.even_high.GetElement(0), ref high, ref carry);
             if (output.Length == 1) return;
-            WriteLimb(ref Unsafe.Add(ref first, 1), sums.OddLow.GetElement(0), sums.OddHigh.GetElement(0), ref high, ref carry);
+            WriteLimb(ref Unsafe.Add(ref first, 1), sums.odd_low.GetElement(0), sums.odd_high.GetElement(0), ref high, ref carry);
             if (output.Length == 2) return;
-            WriteLimb(ref Unsafe.Add(ref first, 2), sums.EvenLow.GetElement(1), sums.EvenHigh.GetElement(1), ref high, ref carry);
+            WriteLimb(ref Unsafe.Add(ref first, 2), sums.even_low.GetElement(1), sums.even_high.GetElement(1), ref high, ref carry);
             if (output.Length == 3) return;
-            WriteLimb(ref Unsafe.Add(ref first, 3), sums.OddLow.GetElement(1), sums.OddHigh.GetElement(1), ref high, ref carry);
+            WriteLimb(ref Unsafe.Add(ref first, 3), sums.odd_low.GetElement(1), sums.odd_high.GetElement(1), ref high, ref carry);
             if (output.Length == 4) return;
-            WriteLimb(ref Unsafe.Add(ref first, 4), sums.EvenLow.GetElement(2), sums.EvenHigh.GetElement(2), ref high, ref carry);
+            WriteLimb(ref Unsafe.Add(ref first, 4), sums.even_low.GetElement(2), sums.even_high.GetElement(2), ref high, ref carry);
             if (output.Length == 5) return;
-            WriteLimb(ref Unsafe.Add(ref first, 5), sums.OddLow.GetElement(2), sums.OddHigh.GetElement(2), ref high, ref carry);
+            WriteLimb(ref Unsafe.Add(ref first, 5), sums.odd_low.GetElement(2), sums.odd_high.GetElement(2), ref high, ref carry);
             if (output.Length == 6) return;
-            WriteLimb(ref Unsafe.Add(ref first, 6), sums.EvenLow.GetElement(3), sums.EvenHigh.GetElement(3), ref high, ref carry);
+            WriteLimb(ref Unsafe.Add(ref first, 6), sums.even_low.GetElement(3), sums.even_high.GetElement(3), ref high, ref carry);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

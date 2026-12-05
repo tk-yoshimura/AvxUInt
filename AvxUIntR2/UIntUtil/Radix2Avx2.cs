@@ -109,12 +109,12 @@ namespace AvxUIntR2.UIntUtil {
                 for (int i = 0; i < width - offset; i++) {
                     int lane = i / 2;
                     if ((i & 1) == 0) {
-                        WriteLimb(ref destination[offset + i], sums.EvenLow.GetElement(lane),
-                            sums.EvenHigh.GetElement(lane), ref high, ref carry);
+                        WriteLimb(ref destination[offset + i], sums.even_low.GetElement(lane),
+                            sums.even_high.GetElement(lane), ref high, ref carry);
                     }
                     else {
-                        WriteLimb(ref destination[offset + i], sums.OddLow.GetElement(lane),
-                            sums.OddHigh.GetElement(lane), ref high, ref carry);
+                        WriteLimb(ref destination[offset + i], sums.odd_low.GetElement(lane),
+                            sums.odd_high.GetElement(lane), ref high, ref carry);
                     }
                 }
             }
@@ -146,14 +146,14 @@ namespace AvxUIntR2.UIntUtil {
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void WriteEight(Span<uint> output, ColumnSums sums, ref ulong high, ref ulong carry) {
-            WriteLimb(ref output[0], sums.EvenLow.GetElement(0), sums.EvenHigh.GetElement(0), ref high, ref carry);
-            WriteLimb(ref output[1], sums.OddLow.GetElement(0), sums.OddHigh.GetElement(0), ref high, ref carry);
-            WriteLimb(ref output[2], sums.EvenLow.GetElement(1), sums.EvenHigh.GetElement(1), ref high, ref carry);
-            WriteLimb(ref output[3], sums.OddLow.GetElement(1), sums.OddHigh.GetElement(1), ref high, ref carry);
-            WriteLimb(ref output[4], sums.EvenLow.GetElement(2), sums.EvenHigh.GetElement(2), ref high, ref carry);
-            WriteLimb(ref output[5], sums.OddLow.GetElement(2), sums.OddHigh.GetElement(2), ref high, ref carry);
-            WriteLimb(ref output[6], sums.EvenLow.GetElement(3), sums.EvenHigh.GetElement(3), ref high, ref carry);
-            WriteLimb(ref output[7], sums.OddLow.GetElement(3), sums.OddHigh.GetElement(3), ref high, ref carry);
+            WriteLimb(ref output[0], sums.even_low.GetElement(0), sums.even_high.GetElement(0), ref high, ref carry);
+            WriteLimb(ref output[1], sums.odd_low.GetElement(0), sums.odd_high.GetElement(0), ref high, ref carry);
+            WriteLimb(ref output[2], sums.even_low.GetElement(1), sums.even_high.GetElement(1), ref high, ref carry);
+            WriteLimb(ref output[3], sums.odd_low.GetElement(1), sums.odd_high.GetElement(1), ref high, ref carry);
+            WriteLimb(ref output[4], sums.even_low.GetElement(2), sums.even_high.GetElement(2), ref high, ref carry);
+            WriteLimb(ref output[5], sums.odd_low.GetElement(2), sums.odd_high.GetElement(2), ref high, ref carry);
+            WriteLimb(ref output[6], sums.even_low.GetElement(3), sums.even_high.GetElement(3), ref high, ref carry);
+            WriteLimb(ref output[7], sums.odd_low.GetElement(3), sums.odd_high.GetElement(3), ref high, ref carry);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -178,8 +178,8 @@ namespace AvxUIntR2.UIntUtil {
 
         internal readonly struct ColumnSums(Vector256<ulong> evenLow, Vector256<ulong> evenHigh,
             Vector256<ulong> oddLow, Vector256<ulong> oddHigh) {
-            internal readonly Vector256<ulong> EvenLow = evenLow, EvenHigh = evenHigh;
-            internal readonly Vector256<ulong> OddLow = oddLow, OddHigh = oddHigh;
+            internal readonly Vector256<ulong> even_low = evenLow, even_high = evenHigh;
+            internal readonly Vector256<ulong> odd_low = oddLow, odd_high = oddHigh;
         }
     }
 }
