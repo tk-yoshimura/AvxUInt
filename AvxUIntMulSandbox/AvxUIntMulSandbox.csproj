@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AvxUIntMulBenchmarks" />
+    <ProjectReference Include="../AvxUIntR2/AvxUIntR2.csproj" Aliases="R2" />
+    <Compile Include="../AvxUInt/Misc/Debug.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/UIntUtil/UIntUtil_add.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/UIntUtil/UIntUtil_const.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/UIntUtil/UIntUtil_digit.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/UIntUtil/UIntUtil_fma.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/UIntUtil/UIntUtil_loadstore.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/UIntUtil/UIntUtil_lzc.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/UIntUtil/UIntUtil_mask.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/UIntUtil/UIntUtil_pack.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/UIntUtil/UIntUtil_vectoralc.cs" LinkBase="Baseline" />
+    <Compile Include="../AvxUInt/UIntUtil/UIntUtil_vectorcmp.cs" LinkBase="Baseline" />
+  </ItemGroup>
+
+</Project>

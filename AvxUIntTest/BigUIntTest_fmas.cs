@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 
 namespace AvxUIntTest {
@@ -54,7 +53,7 @@ namespace AvxUIntTest {
                             normal_passes++;
                         }
                         else {
-                            Assert.ThrowsException<OverflowException>(() => {
+                            Assert.ThrowsExactly<OverflowException>(() => {
                                 _ = BigUInt<N>.Fma(vc, va, vb);
                             });
 
@@ -118,7 +117,7 @@ namespace AvxUIntTest {
                             normal_passes++;
                         }
                         else {
-                            Assert.ThrowsException<OverflowException>(() => {
+                            Assert.ThrowsExactly<OverflowException>(() => {
                                 _ = BigUInt<N>.Fma(vc, va, vb);
                             });
 
@@ -192,7 +191,7 @@ namespace AvxUIntTest {
                             normal_passes++;
                         }
                         else {
-                            Assert.ThrowsException<OverflowException>(() => {
+                            Assert.ThrowsExactly<OverflowException>(() => {
                                 _ = BigUInt<N>.Fms(vc, va, vb);
                             });
 
@@ -256,7 +255,7 @@ namespace AvxUIntTest {
                             normal_passes++;
                         }
                         else {
-                            Assert.ThrowsException<OverflowException>(() => {
+                            Assert.ThrowsExactly<OverflowException>(() => {
                                 _ = BigUInt<N>.Fms(vc, va, vb);
                             });
 
@@ -282,7 +281,99 @@ namespace AvxUIntTest {
     }
 
     [TestClass]
+    public class FusedInPlaceTests {
+        [TestMethod]
+        public void ScalarFusedOperationsTreatAnEmptyMultiplicandAsZeroTest() {
+            uint[] empty = [];
+            uint[] accumulator = [uint.MaxValue, 0x80000000u, 9u];
+            uint[] original = (uint[])accumulator.Clone();
+            const ulong twoLimbs = (1ul << 32) + 3;
+
+            UIntUtil.Fma(accumulator, empty, 7u);
+            CollectionAssert.AreEqual(original, accumulator);
+            UIntUtil.Fms(accumulator, empty, 7u);
+            CollectionAssert.AreEqual(original, accumulator);
+            UIntUtil.Fma(accumulator, empty, twoLimbs);
+            CollectionAssert.AreEqual(original, accumulator);
+            UIntUtil.Fms(accumulator, empty, twoLimbs);
+            CollectionAssert.AreEqual(original, accumulator);
+
+            UIntUtil.Fma(empty, empty, 7u);
+            UIntUtil.Fms(empty, empty, 7u);
+            Assert.AreEqual(0, empty.Length);
+        }
+
+        [TestMethod]
+        public void FixedWidthOverloadsUpdateTheAccumulatorTest() {
+            const ulong wideFactor = (1ul << 32) + 3u;
+            BigUInt<N4> a = new(17u), b = new(wideFactor);
+            BigInteger wideProduct = 17 * (BigInteger)wideFactor;
+
+            Verify<N4>(c => BigUInt<N4>.Fma(c, a, b, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, b, enable_clone: false), wideProduct);
+            Verify<N4>(c => BigUInt<N4>.Fma(c, a, 3u, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, 3u, enable_clone: false), 51);
+            Verify<N4>(c => BigUInt<N4>.Fma(c, a, wideFactor, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, wideFactor, enable_clone: false), wideProduct);
+        }
+
+        [TestMethod]
+        public void ExpandedOverloadsUpdateTheAccumulatorTest() {
+            const ulong wideFactor = (1ul << 32) + 3u;
+            BigUInt<N4> a = new(17u), b = new(wideFactor);
+            BigInteger wideProduct = 17 * (BigInteger)wideFactor;
+
+            Verify<N8>(c => BigUInt<N4>.Fma(c, a, b, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, b, enable_clone: false), wideProduct);
+            Verify<N8>(c => BigUInt<N4>.Fma(c, a, 3u, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, 3u, enable_clone: false), 51);
+            Verify<N8>(c => BigUInt<N4>.Fma(c, a, wideFactor, enable_clone: false),
+                c => BigUInt<N4>.Fms(c, a, wideFactor, enable_clone: false), wideProduct);
+        }
+
+        private static void Verify<N>(Func<BigUInt<N>, BigUInt<N>> add, Func<BigUInt<N>, BigUInt<N>> subtract, BigInteger product)
+            where N : struct, IConstant {
+            BigUInt<N> accumulator = new(9u);
+            Assert.AreSame(accumulator, add(accumulator));
+            Assert.AreEqual(9 + product, (BigInteger)accumulator);
+            Assert.AreSame(accumulator, subtract(accumulator));
+            Assert.AreEqual(new BigInteger(9), (BigInteger)accumulator);
+        }
+    }
+
+    [TestClass]
     public class FmaTests {
+        [TestMethod]
+        public void DenseFusedProductsMatchBigIntegerAcrossDestinationWidthsTest() {
+            int length = BigUInt<Pow2.N256>.Length;
+            uint[] left = new uint[length], right = new uint[length];
+            Array.Fill(left, 0xF1234567u, 0, 128);
+            Array.Fill(right, 0xFEDC3210u, 0, 128);
+            left[127] = right[127] = 1;
+            BigUInt<Pow2.N256> a = new(left, enable_clone: false);
+            BigUInt<Pow2.N256> b = new(right, enable_clone: false);
+            BigInteger product = (BigInteger)a * (BigInteger)b;
+            BigUInt<Pow2.N256> small = new(9u);
+            BigUInt<Pow2.N256> full = BigUInt<Pow2.N256>.Full;
+
+            Assert.AreEqual(product + 9, (BigInteger)BigUInt<Pow2.N256>.Fma(small, a, b));
+            Assert.AreEqual((BigInteger)full - product, (BigInteger)BigUInt<Pow2.N256>.Fms(full, a, b));
+            Assert.AreEqual(product + 9, (BigInteger)BigUInt<Pow2.N256>.Fma<N255>(new(9u), b, a));
+            Assert.AreEqual(BigInteger.One, (BigInteger)BigUInt<Pow2.N256>.Fms<Pow2.N512>(new((product + 1).ToString()), a, b));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fma(full, a, b));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fms(small, a, b));
+            Assert.AreEqual(new BigInteger(9), (BigInteger)small);
+            Assert.IsTrue(full.IsFull);
+
+            left[127] = right[127] = uint.MaxValue;
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fma<N255>(new(9u), a, b));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<Pow2.N256>.Fms(BigUInt<N255>.Full, a, b));
+        }
+
+        private readonly struct N255 : IConstant {
+            public int Value => 255;
+        }
+
         [TestMethod]
         public void FmaTest() {
             FmasTests<N4>.FmaTest();
@@ -358,7 +449,7 @@ namespace AvxUIntTest {
             FmasTests<N64>.FmaDoubleTest();
             FmasTests<N65>.FmaDoubleTest();
         }
-        
+
         [TestMethod]
         public void FmaCarryTest() {
             FmasTests<N4>.FmaCarryTest();

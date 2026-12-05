@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 
 namespace AvxUIntTest {
@@ -14,7 +13,7 @@ namespace AvxUIntTest {
                 UInt32[] bits = UIntUtil.Random(random, BigUInt<N>.Length, i);
                 UInt32[] bits_swapbit = (UInt32[])bits.Clone();
                 bits_swapbit[random.Next(length)] ^= 1u << random.Next(UIntUtil.UInt32Bits);
-                UInt32[] bits_reverse = bits_swapbit.Reverse().ToArray();
+                UInt32[] bits_reverse = [.. bits_swapbit.Reverse()];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
                 BigUInt<N> b_swapbit = new(bits_swapbit, enable_clone: false);
@@ -51,7 +50,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 * v2;
                         });
 
@@ -102,7 +101,7 @@ namespace AvxUIntTest {
                     normal_passes++;
                 }
                 else {
-                    Assert.ThrowsException<OverflowException>(() => {
+                    Assert.ThrowsExactly<OverflowException>(() => {
                         _ = v1 * v2;
                     });
 
@@ -121,14 +120,14 @@ namespace AvxUIntTest {
 
             int length = default(N).Value;
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : 1u << random.Next(32)).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : 1u << random.Next(32))];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
                 vs.Add((b, (BigInteger)b));
             }
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : 1u << random.Next(32)).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : 1u << random.Next(32))];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
@@ -160,7 +159,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 * v2;
                         });
 
@@ -180,14 +179,14 @@ namespace AvxUIntTest {
 
             int length = default(N).Value;
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : ~0u).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : ~0u)];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
                 vs.Add((b, (BigInteger)b));
             }
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : ~0u).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : ~0u)];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
@@ -219,7 +218,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 * v2;
                         });
 

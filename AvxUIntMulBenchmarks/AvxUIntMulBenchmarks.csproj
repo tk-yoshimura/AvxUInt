@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.13.11" />
+    <ProjectReference Include="../AvxUInt/AvxUInt.csproj" />
+    <ProjectReference Include="../AvxUIntMulSandbox/AvxUIntMulSandbox.csproj" Aliases="Sandbox" />
+    <ProjectReference Include="../AvxUIntMulTrial/AvxUIntMulTrial.csproj" Aliases="Trial" />
+    <ProjectReference Include="../AvxUIntR2/AvxUIntR2.csproj" Aliases="R2" />
+  </ItemGroup>
+
+</Project>

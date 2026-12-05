@@ -1,5 +1,7 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Numerics;
+using System.Reflection;
+using System.Runtime.Loader;
 
 namespace AvxUIntTest {
     public static class ParseTests<N> where N : struct, IConstant {
@@ -26,7 +28,7 @@ namespace AvxUIntTest {
         }
 
         public static void ParseOverflowTest() {
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 BigUInt<N> v = BigUInt<N>.Full;
                 BigUInt<N> v2 = new(v.ToString()[..^1] + '9');
             });
@@ -36,6 +38,104 @@ namespace AvxUIntTest {
 
     [TestClass]
     public class ParseTests {
+        [TestMethod, DoNotParallelize]
+        public void DecimalParsingWorksWithAConfiguredDefaultRegexTimeoutTest() {
+            const string timeoutKey = "REGEX_DEFAULT_MATCH_TIMEOUT";
+            object? previousTimeout = AppContext.GetData(timeoutKey);
+            AssemblyLoadContext context = new("Decimal parsing with configured regex timeout", isCollectible: true);
+            try {
+                AppContext.SetData(timeoutKey, TimeSpan.FromSeconds(10));
+
+                // A separate load initializes the generated regex with this setting even if another test already parsed.
+                Assembly library = context.LoadFromAssemblyPath(typeof(BigUInt<>).Assembly.Location);
+                Type width = library.GetType(typeof(Pow2.N4).FullName!, throwOnError: true)!;
+                Type number = library.GetType(typeof(BigUInt<>).FullName!, throwOnError: true)!.MakeGenericType(width);
+                MethodInfo parse = number.GetMethod(nameof(BigUInt<Pow2.N4>.Parse), [typeof(string)])!;
+
+                Assert.AreEqual("42", parse.Invoke(null, ["42\n"])?.ToString());
+                TargetInvocationException error = Assert.ThrowsExactly<TargetInvocationException>(() => parse.Invoke(null, ["42\n7"]));
+                Assert.IsInstanceOfType<FormatException>(error.InnerException);
+            }
+            finally {
+                context.Unload();
+                AppContext.SetData(timeoutKey, previousTimeout);
+            }
+        }
+
+        [TestMethod]
+        public void DecimalGrammarRejectsSignsAndEmbeddedLineEndingsTest() {
+            foreach (string invalid in new[] { "+42", "-42", " 42", "42 ", "42\n7", "42\n\n", "42\r\n", "\n" }) {
+                Assert.ThrowsExactly<FormatException>(() => BigUInt<N4>.Parse(invalid));
+                Assert.IsFalse(BigUInt<N4>.TryParse(invalid, out BigUInt<N4> result));
+                Assert.IsTrue(result.IsZero);
+            }
+            Assert.AreEqual(new BigUInt<N4>(42u), BigUInt<N4>.Parse("42\n"));
+        }
+
+        [TestMethod]
+        public void DecimalInputBeyondTheLengthLimitDistinguishesOverflowFromInvalidTextTest() {
+            string tooWide = new('9', 80);
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N4>.Parse(tooWide));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N4>.Parse(tooWide + "\n"));
+            Assert.ThrowsExactly<FormatException>(() => BigUInt<N4>.Parse(tooWide + "x"));
+            Assert.IsFalse(BigUInt<N4>.TryParse(tooWide, out BigUInt<N4> result));
+            Assert.IsTrue(result.IsZero);
+            Assert.AreEqual(new BigUInt<N4>(42u), BigUInt<N4>.Parse(new string('0', 80) + "42"));
+        }
+
+        [TestMethod]
+        public void TryParseHandlesZeroAndDecimalChunkBoundariesTest() {
+            Assert.IsTrue(BigUInt<N4>.TryParse("0000", out BigUInt<N4> zero));
+            Assert.IsTrue(zero.IsZero);
+
+            Assert.IsTrue(BigUInt<N4>.TryParse("0001" + new string('0', 18), out BigUInt<N4> parsed));
+            Assert.AreEqual(BigInteger.Pow(10, 18), (BigInteger)parsed);
+            Assert.IsTrue(BigUInt<N4>.TryParse(BigUInt<N4>.Full.ToString(), out BigUInt<N4> full));
+            Assert.IsTrue(full.IsFull);
+        }
+
+        [TestMethod]
+        public void TryParseRejectsInvalidTextAndOverflowTest() {
+            const string overflow = "340282366920938463463374607431768211456";
+            foreach (string invalid in new[] { "", "12x", "\u0661", overflow }) {
+                Assert.IsFalse(BigUInt<N4>.TryParse(invalid, out BigUInt<N4> parsed), invalid);
+                Assert.IsTrue(parsed.IsZero, invalid);
+            }
+
+            Assert.ThrowsExactly<FormatException>(() => BigUInt<N4>.Parse("12x"));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N4>.Parse(overflow));
+        }
+
+        [TestMethod]
+        public void ParseHandlesNineteenDigitChunksAndLimbLimitsTest() {
+            BigInteger radix = BigInteger.Pow(10, 19);
+            foreach (BigInteger expected in new[] { radix - 1, radix, radix + 1, (BigInteger)ulong.MaxValue + 1, radix * radix + 1 }) {
+                Assert.AreEqual(expected, (BigInteger)BigUInt<N4>.Parse(expected.ToString()));
+            }
+
+            VerifyLimit<N4>();
+            VerifyLimit<N5>();
+            VerifyLimit<N65>();
+
+            static void VerifyLimit<T>() where T : struct, IConstant {
+                BigInteger limit = BigInteger.One << BigUInt<T>.Bits;
+                string max = (limit - 1).ToString();
+                string overflow = limit.ToString();
+
+                Assert.AreEqual(BigUInt<T>.Full, BigUInt<T>.Parse("000" + max));
+                Assert.IsFalse(BigUInt<T>.TryParse(overflow, out BigUInt<T> parsed));
+                Assert.IsTrue(parsed.IsZero);
+                Assert.ThrowsExactly<OverflowException>(() => BigUInt<T>.Parse(overflow));
+            }
+        }
+
+        [TestMethod]
+        public void ParsePreservesExistingNonDigitInputBehaviorTest() {
+            Assert.AreEqual((BigInteger)1023456789, (BigInteger)BigUInt<N4>.Parse("123456789\n"));
+            Assert.ThrowsExactly<FormatException>(() => BigUInt<N4>.Parse("000\n"));
+            Assert.ThrowsExactly<ArgumentNullException>(() => BigUInt<N4>.Parse(null!));
+        }
+
         [TestMethod]
         public void ParseTest() {
             ParseTests<N4>.ParseTest();

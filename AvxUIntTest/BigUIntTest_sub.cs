@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 
 namespace AvxUIntTest {
@@ -14,7 +13,7 @@ namespace AvxUIntTest {
                 UInt32[] bits = UIntUtil.Random(random, BigUInt<N>.Length, i);
                 UInt32[] bits_swapbit = (UInt32[])bits.Clone();
                 bits_swapbit[random.Next(length)] ^= 1u << random.Next(UIntUtil.UInt32Bits);
-                UInt32[] bits_reverse = bits_swapbit.Reverse().ToArray();
+                UInt32[] bits_reverse = [.. bits_swapbit.Reverse()];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
                 BigUInt<N> b_swapbit = new(bits_swapbit, enable_clone: false);
@@ -49,7 +48,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 - v2;
                         });
 
@@ -100,7 +99,7 @@ namespace AvxUIntTest {
                     normal_passes++;
                 }
                 else {
-                    Assert.ThrowsException<OverflowException>(() => {
+                    Assert.ThrowsExactly<OverflowException>(() => {
                         _ = v1 - v2;
                     });
 
@@ -119,14 +118,14 @@ namespace AvxUIntTest {
 
             int length = default(N).Value;
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : 1u << random.Next(32)).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : 1u << random.Next(32))];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
                 vs.Add((b, (BigInteger)b));
             }
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : 1u << random.Next(32)).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : 1u << random.Next(32))];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
@@ -156,7 +155,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 - v2;
                         });
 
@@ -176,14 +175,14 @@ namespace AvxUIntTest {
 
             int length = default(N).Value;
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : ~0u).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : ~0u)];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
                 vs.Add((b, (BigInteger)b));
             }
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : ~0u).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : ~0u)];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
@@ -213,7 +212,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 - v2;
                         });
 
@@ -236,15 +235,15 @@ namespace AvxUIntTest {
             Assert.AreEqual(1u, v3 - v1);
             Assert.AreEqual(new(Enumerable.Repeat(~0u, BigUInt<N>.Length - 1).Concat(new UInt32[] { 0u }).ToArray()), v1 - v4);
 
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 _ = v2 - v1;
             });
 
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 _ = v1 - v3;
             });
 
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 _ = v4 - v1;
             });
         }
@@ -268,7 +267,7 @@ namespace AvxUIntTest {
                     normal_passes++;
                 }
                 else {
-                    Assert.ThrowsException<OverflowException>(() => {
+                    Assert.ThrowsExactly<OverflowException>(() => {
                         _ = BigUInt<N>.Sub(v, ui, sft);
                     }, $"{sft}");
 
@@ -303,6 +302,29 @@ namespace AvxUIntTest {
 
     [TestClass]
     public class SubTests {
+        [TestMethod]
+        public void LimbSubtractionRejectsASourceWiderThanItsDestinationTest() {
+            uint[] destination = [uint.MaxValue, uint.MaxValue, uint.MaxValue, uint.MaxValue];
+            uint[] source = [0u, 0u, 0u, 0u, 1u];
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Sub(destination, source));
+            CollectionAssert.AreEqual(BigUInt<N4>.Full.Value.ToArray(), destination);
+            CollectionAssert.AreEqual(new uint[] { 0u, 0u, 0u, 0u, 1u }, source);
+        }
+
+        [TestMethod]
+        public void ScalarLeftSubtractionChecksBothOperandWidthAndUnderflowTest() {
+            BigUInt<N4> small = new(3u), twoLimbs = new(1ul << 32), threeLimbs = new(new uint[] { 0, 0, 1 }, offset: 0);
+            Assert.AreEqual(new BigUInt<N4>(7u), 10u - small);
+            Assert.AreEqual(BigUInt<N4>.Zero, 3u - small);
+            Assert.ThrowsExactly<OverflowException>(() => { _ = 2u - small; });
+            Assert.ThrowsExactly<OverflowException>(() => { _ = uint.MaxValue - twoLimbs; });
+
+            Assert.AreEqual(new BigUInt<N4>(7u), ((1ul << 32) + 7) - twoLimbs);
+            Assert.AreEqual(BigUInt<N4>.Zero, (1ul << 32) - twoLimbs);
+            Assert.ThrowsExactly<OverflowException>(() => { _ = ((1ul << 32) - 1) - twoLimbs; });
+            Assert.ThrowsExactly<OverflowException>(() => { _ = ulong.MaxValue - threeLimbs; });
+        }
+
         [TestMethod]
         public void SubTest() {
             SubTests<N4>.SubTest();

@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 
 namespace AvxUIntTest {
@@ -22,6 +21,14 @@ namespace AvxUIntTest {
                 + (new BigInteger(0xDEF0u) << (UIntUtil.UInt32Bits * 3)),
                 (BigInteger)n4
             );
+
+            uint[] padded = new uint[BigUInt<Pow2.N256>.Length];
+            BigUInt<Pow2.N256> wide = new(padded, enable_clone: false);
+            Assert.AreEqual(BigInteger.Zero, (BigInteger)wide);
+            padded[0] = 0x80000000u;
+            Assert.AreEqual(BigInteger.One << 31, (BigInteger)wide);
+            padded[31] = 0x80000000u;
+            Assert.AreEqual((BigInteger.One << 1023) + (BigInteger.One << 31), (BigInteger)wide);
         }
     }
 }

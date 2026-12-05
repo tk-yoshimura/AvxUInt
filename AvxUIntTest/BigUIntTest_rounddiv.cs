@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 
 namespace AvxUIntTest {
@@ -44,7 +43,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = BigUInt<N>.RoundDiv(va, vb);
                         });
 
@@ -64,9 +63,9 @@ namespace AvxUIntTest {
             List<(BigUInt<M> b, BigInteger n)> us = new();
 
             for (int cnt = 0; cnt < BigUInt<N>.Length; cnt++) {
-                UInt32[] bits_full = (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? ~0u : 0u).ToArray();
-                UInt32[] bits_8000 = (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x80000000u : 0u).ToArray();
-                UInt32[] bits_7FFF = (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x7FFFFFFFu : 0u).ToArray();
+                UInt32[] bits_full = [.. (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? ~0u : 0u)];
+                UInt32[] bits_8000 = [.. (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x80000000u : 0u)];
+                UInt32[] bits_7FFF = [.. (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x7FFFFFFFu : 0u)];
 
                 BigUInt<N> b_full = new(bits_full, enable_clone: false);
                 BigUInt<N> b_8000 = new(bits_full, enable_clone: false);
@@ -78,9 +77,9 @@ namespace AvxUIntTest {
             }
 
             for (int cnt = 0; cnt < BigUInt<N>.Length; cnt++) {
-                UInt32[] bits_full = (new UInt32[BigUInt<M>.Length]).Select((_, idx) => idx >= cnt ? ~0u : 0u).ToArray();
-                UInt32[] bits_8000 = (new UInt32[BigUInt<M>.Length]).Select((_, idx) => idx >= cnt ? 0x80000000u : 0u).ToArray();
-                UInt32[] bits_7FFF = (new UInt32[BigUInt<M>.Length]).Select((_, idx) => idx >= cnt ? 0x7FFFFFFFu : 0u).ToArray();
+                UInt32[] bits_full = [.. (new UInt32[BigUInt<M>.Length]).Select((_, idx) => idx >= cnt ? ~0u : 0u)];
+                UInt32[] bits_8000 = [.. (new UInt32[BigUInt<M>.Length]).Select((_, idx) => idx >= cnt ? 0x80000000u : 0u)];
+                UInt32[] bits_7FFF = [.. (new UInt32[BigUInt<M>.Length]).Select((_, idx) => idx >= cnt ? 0x7FFFFFFFu : 0u)];
 
                 BigUInt<M> b_full = new(bits_full, enable_clone: false);
                 BigUInt<M> b_8000 = new(bits_full, enable_clone: false);
@@ -105,7 +104,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = BigUInt<N>.RoundDiv(va, vb);
                         });
 
@@ -132,7 +131,7 @@ namespace AvxUIntTest {
                 BigUInt<N> b = new(bits, enable_clone: false);
 
                 vs.Add((b, (BigInteger)b));
-            }            
+            }
             for (int i = 0; i < 64; i++) {
                 UInt32[] bits = UIntUtil.Random(random, BigUInt<N>.Length, UIntUtil.UInt64Bits);
 
@@ -171,7 +170,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = BigUInt<N>.RoundDiv(va, vb);
                         });
 
@@ -191,9 +190,9 @@ namespace AvxUIntTest {
             List<(BigUInt<N> b, BigInteger n)> us = new();
 
             for (int cnt = 0; cnt < BigUInt<N>.Length; cnt++) {
-                UInt32[] bits_full = (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? ~0u : 0u).ToArray();
-                UInt32[] bits_8000 = (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x80000000u : 0u).ToArray();
-                UInt32[] bits_7FFF = (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x7FFFFFFFu : 0u).ToArray();
+                UInt32[] bits_full = [.. (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? ~0u : 0u)];
+                UInt32[] bits_8000 = [.. (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x80000000u : 0u)];
+                UInt32[] bits_7FFF = [.. (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x7FFFFFFFu : 0u)];
 
                 BigUInt<N> b_full = new(bits_full, enable_clone: false);
                 BigUInt<N> b_8000 = new(bits_full, enable_clone: false);
@@ -205,9 +204,9 @@ namespace AvxUIntTest {
             }
 
             for (int cnt = 0; cnt < BigUInt<N>.Length; cnt++) {
-                UInt32[] bits_full = (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? ~0u : 0u).ToArray();
-                UInt32[] bits_8000 = (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x80000000u : 0u).ToArray();
-                UInt32[] bits_7FFF = (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x7FFFFFFFu : 0u).ToArray();
+                UInt32[] bits_full = [.. (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? ~0u : 0u)];
+                UInt32[] bits_8000 = [.. (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x80000000u : 0u)];
+                UInt32[] bits_7FFF = [.. (new UInt32[BigUInt<N>.Length]).Select((_, idx) => idx >= cnt ? 0x7FFFFFFFu : 0u)];
 
                 BigUInt<N> b_full = new(bits_full, enable_clone: false);
                 BigUInt<N> b_8000 = new(bits_full, enable_clone: false);
@@ -232,7 +231,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<DivideByZeroException>(() => {
+                        Assert.ThrowsExactly<DivideByZeroException>(() => {
                             _ = BigUInt<N>.RoundDiv(va, vb);
                         });
 
@@ -248,6 +247,26 @@ namespace AvxUIntTest {
 
     [TestClass]
     public class RoundDivTests {
+        [TestMethod]
+        public void MixedWidthRoundDivChecksBothSidesOfHalfAndTheTopRemainderBitTest() {
+            BigInteger expectedQuotient = (BigInteger.One << 96) + 7;
+            foreach (BigInteger divisor in new[] { new BigInteger(3), new BigInteger(3) << 96, (BigInteger.One << 128) - 2 }) {
+                BigUInt<N4> divisorValue = BigUInt<N4>.Parse(divisor.ToString());
+                BigInteger half = divisor / 2;
+                foreach (BigInteger remainder in new[] { BigInteger.Zero, half - 1, half, half + 1, divisor - 1 }.Distinct()) {
+                    BigInteger dividend = expectedQuotient * divisor + remainder;
+                    BigUInt<N8> dividendValue = BigUInt<N8>.Parse(dividend.ToString());
+                    BigInteger expectedRounded = expectedQuotient + (2 * remainder >= divisor ? 1 : 0);
+
+                    Assert.AreEqual(expectedQuotient, (BigInteger)BigUInt<N4>.Div(dividendValue, divisorValue));
+                    Assert.AreEqual(remainder, (BigInteger)BigUInt<N4>.Rem(dividendValue, divisorValue));
+                    Assert.AreEqual(expectedRounded, (BigInteger)BigUInt<N4>.RoundDiv(dividendValue, divisorValue));
+                    Assert.AreEqual(dividend, (BigInteger)dividendValue);
+                    Assert.AreEqual(divisor, (BigInteger)divisorValue);
+                }
+            }
+        }
+
         [TestMethod]
         public void RoundDivTest() {
             RoundDivTests<N4>.RoundDivTest();

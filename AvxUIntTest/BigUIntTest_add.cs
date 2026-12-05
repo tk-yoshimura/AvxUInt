@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 
 namespace AvxUIntTest {
@@ -14,7 +13,7 @@ namespace AvxUIntTest {
                 UInt32[] bits = UIntUtil.Random(random, BigUInt<N>.Length, i);
                 UInt32[] bits_swapbit = (UInt32[])bits.Clone();
                 bits_swapbit[random.Next(length)] ^= 1u << random.Next(UIntUtil.UInt32Bits);
-                UInt32[] bits_reverse = bits_swapbit.Reverse().ToArray();
+                UInt32[] bits_reverse = [.. bits_swapbit.Reverse()];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
                 BigUInt<N> b_swapbit = new(bits_swapbit, enable_clone: false);
@@ -51,7 +50,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 + v2;
                         });
 
@@ -102,7 +101,7 @@ namespace AvxUIntTest {
                     normal_passes++;
                 }
                 else {
-                    Assert.ThrowsException<OverflowException>(() => {
+                    Assert.ThrowsExactly<OverflowException>(() => {
                         _ = v1 + v2;
                     });
 
@@ -121,14 +120,14 @@ namespace AvxUIntTest {
 
             int length = default(N).Value;
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : 1u << random.Next(32)).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : 1u << random.Next(32))];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
                 vs.Add((b, (BigInteger)b));
             }
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : 1u << random.Next(32)).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : 1u << random.Next(32))];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
@@ -151,7 +150,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 + v2;
                         });
 
@@ -171,14 +170,14 @@ namespace AvxUIntTest {
 
             int length = default(N).Value;
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : ~0u).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(4) > 1 ? 0u : ~0u)];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
                 vs.Add((b, (BigInteger)b));
             }
             for (int i = 0; i < 100; i++) {
-                UInt32[] bits = (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : ~0u).ToArray();
+                UInt32[] bits = [.. (new UInt32[length]).Select(_ => random.Next(8) > 1 ? 0u : ~0u)];
 
                 BigUInt<N> b = new(bits, enable_clone: false);
 
@@ -201,7 +200,7 @@ namespace AvxUIntTest {
                         normal_passes++;
                     }
                     else {
-                        Assert.ThrowsException<OverflowException>(() => {
+                        Assert.ThrowsExactly<OverflowException>(() => {
                             _ = v1 + v2;
                         });
 
@@ -225,11 +224,11 @@ namespace AvxUIntTest {
             Assert.AreEqual(new(Enumerable.Repeat(0u, BigUInt<N>.Length - 1).Concat(new UInt32[] { ~0u }).ToArray()), v4 + v5);
             Assert.AreEqual(new(Enumerable.Repeat(0u, BigUInt<N>.Length - 1).Concat(new UInt32[] { ~0u }).ToArray()), v5 + v4);
 
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 _ = v2 + v3;
             });
 
-            Assert.ThrowsException<OverflowException>(() => {
+            Assert.ThrowsExactly<OverflowException>(() => {
                 _ = v3 + v2;
             });
         }
@@ -254,7 +253,7 @@ namespace AvxUIntTest {
                     normal_passes++;
                 }
                 else {
-                    Assert.ThrowsException<OverflowException>(() => {
+                    Assert.ThrowsExactly<OverflowException>(() => {
                         _ = BigUInt<N>.Add(v, ui, sft);
                     }, $"{sft}");
 
@@ -289,6 +288,47 @@ namespace AvxUIntTest {
 
     [TestClass]
     public class AddTests {
+        [TestMethod]
+        public void EmptyLimbBufferOnlyRepresentsZeroForScalarArithmeticTest() {
+            uint[] empty = [];
+            UIntUtil.Add(empty, 0u);
+            UIntUtil.Add(empty, 0ul);
+            UIntUtil.Sub(empty, 0u);
+            UIntUtil.Sub(empty, 0ul);
+            Assert.AreEqual(0, empty.Length);
+
+            const ulong twoLimbs = (1ul << 32) + 1;
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Add(empty, 1u));
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Add(empty, twoLimbs));
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Sub(empty, 1u));
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Sub(empty, twoLimbs));
+        }
+
+        [TestMethod]
+        public void LimbAdditionRejectsASourceWiderThanItsDestinationTest() {
+            uint[] destination = [3u, 0u, 0u, 0u], source = [0u, 0u, 0u, 0u, 1u];
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Add(destination, source));
+            CollectionAssert.AreEqual(new uint[] { 3u, 0u, 0u, 0u }, destination);
+            CollectionAssert.AreEqual(new uint[] { 0u, 0u, 0u, 0u, 1u }, source);
+        }
+
+        [TestMethod]
+        public void NarrowingAddHandlesCarryAndOverflowInEitherOperandOrderTest() {
+            uint[] limbs = new uint[BigUInt<N65>.Length];
+            Array.Fill(limbs, uint.MaxValue, 0, BigUInt<N8>.Length - 1);
+            BigUInt<N65> padded = new(limbs, enable_clone: false), one = new(1u);
+            BigInteger expected = BigInteger.One << (BigUInt<N8>.Bits - 32);
+
+            Assert.AreEqual(expected, (BigInteger)BigUInt<N65>.Add<N8>(padded, one));
+            Assert.AreEqual(expected, (BigInteger)BigUInt<N65>.Add<N8>(one, padded));
+            Assert.AreEqual(expected - 1, (BigInteger)padded);
+
+            limbs[BigUInt<N8>.Length - 1] = uint.MaxValue;
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N65>.Add<N8>(padded, one));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N65>.Add<N8>(one, padded));
+            Assert.AreEqual((BigInteger.One << BigUInt<N8>.Bits) - 1, (BigInteger)padded);
+        }
+
         [TestMethod]
         public void AddTest() {
             AddTests<N4>.AddTest();

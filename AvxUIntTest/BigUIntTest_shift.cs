@@ -1,5 +1,4 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
 
 namespace AvxUIntTest {
@@ -7,7 +6,7 @@ namespace AvxUIntTest {
         public static void LeftShiftTest() {
             Random random = new(1234);
 
-            BigInteger maxn = BigUInt<N>.Full; 
+            BigInteger maxn = BigUInt<N>.Full;
 
             for (int sft = 0; sft <= BigUInt<N>.Bits + 128; sft++) {
                 UInt32[] bits = UIntUtil.Random(random, BigUInt<N>.Length, BigUInt<N>.Bits - sft);
@@ -32,7 +31,7 @@ namespace AvxUIntTest {
             {
                 BigUInt<N> v = new(1u);
 
-                Assert.ThrowsException<OverflowException>(() => {
+                Assert.ThrowsExactly<OverflowException>(() => {
                     BigUInt<N> v_sft = BigUInt<N>.LeftShift(v, BigUInt<N>.Bits, check_overflow: true);
                 });
                 Assert.AreEqual(BigUInt<N>.Zero, BigUInt<N>.LeftShift(v, BigUInt<N>.Bits, check_overflow: false));
@@ -63,7 +62,7 @@ namespace AvxUIntTest {
         public static void LeftBlockShiftTest() {
             Random random = new(1234);
 
-            BigInteger maxn = BigUInt<N>.Full; 
+            BigInteger maxn = BigUInt<N>.Full;
 
             for (int sft = 0; sft <= BigUInt<N>.Length + 4; sft++) {
                 UInt32[] bits = UIntUtil.Random(random, BigUInt<N>.Length, BigUInt<N>.Bits - sft * UIntUtil.UInt32Bits);
@@ -89,7 +88,7 @@ namespace AvxUIntTest {
             {
                 BigUInt<N> v = new(0x12345678u);
 
-                Assert.ThrowsException<OverflowException>(() => {
+                Assert.ThrowsExactly<OverflowException>(() => {
                     BigUInt<N> v_sft = BigUInt<N>.LeftBlockShift(v, BigUInt<N>.Length, check_overflow: true);
                 });
 
@@ -189,6 +188,184 @@ namespace AvxUIntTest {
 
     [TestClass]
     public class ShiftTests {
+        [TestMethod]
+        public void InPlaceShiftsCoverWholeBlocksRoundingAndDiscardedLimbsTest() {
+            BigUInt<N65> original = BigUInt<N65>.Full;
+            int length = BigUInt<N65>.Length, width = BigUInt<N65>.Bits;
+            BigInteger expected = original;
+
+            foreach (int blocks in new[] { 0, 1, 8, 16, 32, length - 1, length, length + 1 }) {
+                int bits = blocks * 32;
+                BigInteger rounded = bits == 0 ? expected : (expected + (BigInteger.One << (bits - 1))) >> bits;
+                BigUInt<N65> left = original.Copy(), right = original.Copy(), round = original.Copy();
+
+                Assert.AreSame(left, BigUInt<N65>.LeftBlockShift(left, blocks, enable_clone: false));
+                Assert.AreSame(right, BigUInt<N65>.RightBlockShift(right, blocks, enable_clone: false));
+                Assert.AreSame(round, BigUInt<N65>.RightRoundBlockShift(round, blocks, enable_clone: false));
+                Assert.AreEqual((expected << bits) & expected, (BigInteger)left);
+                Assert.AreEqual(expected >> bits, (BigInteger)right);
+                Assert.AreEqual(rounded, (BigInteger)round);
+            }
+
+            foreach (int bits in new[] { 0, 1, 31, 32, width, width + 1 }) {
+                BigUInt<N65> round = original.Copy(), right = original.Copy(), left = original.Copy(), masked = original.Copy();
+                BigInteger rounded = bits == 0 ? expected : (expected + (BigInteger.One << (bits - 1))) >> bits;
+                Assert.AreSame(round, BigUInt<N65>.RightRoundShift(round, bits, enable_clone: false));
+                Assert.AreSame(right, BigUInt<N65>.RightShift(right, bits, enable_clone: false));
+                Assert.AreSame(left, BigUInt<N65>.LeftShift(left, bits, enable_clone: false));
+                Assert.AreSame(masked, BigUInt<N65>.ZerosetLowerBit(masked, (uint)bits, enable_clone: false));
+                Assert.AreEqual(rounded, (BigInteger)round);
+                Assert.AreEqual(expected >> bits, (BigInteger)right);
+                Assert.AreEqual((expected << bits) & expected, (BigInteger)left);
+                Assert.AreEqual((expected >> bits) << bits, (BigInteger)masked);
+            }
+
+            BigUInt<N65> one = new(1u), zero = BigUInt<N65>.Zero;
+            Assert.AreSame(one, BigUInt<N65>.LeftShift(one, width - 1, check_overflow: true, enable_clone: false));
+            Assert.AreEqual(BigInteger.One << (width - 1), (BigInteger)one);
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N65>.LeftShift(one, 1, check_overflow: true, enable_clone: false));
+            Assert.AreSame(zero, BigUInt<N65>.LeftBlockShift(zero, length, check_overflow: true, enable_clone: false));
+            Assert.IsTrue(zero.IsZero);
+
+            BigUInt<N65> roundDown = new(1u), roundDownBlock = new(0x7FFFFFFFu);
+            Assert.AreSame(roundDown, BigUInt<N65>.RightRoundShift(roundDown, 2, enable_clone: false));
+            Assert.AreSame(roundDownBlock, BigUInt<N65>.RightRoundBlockShift(roundDownBlock, 1, enable_clone: false));
+            Assert.IsTrue(roundDown.IsZero);
+            Assert.IsTrue(roundDownBlock.IsZero);
+        }
+
+        [TestMethod]
+        public void NonAlignedShiftsMatchBigIntegerAtVectorAndWidthBoundariesTest() {
+            Verify<N8>();
+            Verify<N65>();
+            Verify<Pow2.N256>();
+
+            static void Verify<N>() where N : struct, IConstant {
+                int length = BigUInt<N>.Length, width = BigUInt<N>.Bits;
+                uint[] limbs = new uint[length];
+                for (int i = 0; i < length; i++) {
+                    limbs[i] = 0x8A7309D5u ^ ((uint)i * 31u);
+                }
+                BigUInt<N> input = new(limbs, enable_clone: false);
+                BigInteger original = input, mask = (BigInteger.One << width) - 1;
+
+                int[] activeWidths = [.. Enumerable.Range(1, 24), 32, 33, length];
+                foreach (int active in activeWidths.Where(count => count <= length).Distinct()) {
+                    foreach (int remainder in new[] { 1, 11, 31 }) {
+                        int bits = (length - active) * 32 + remainder;
+                        BigUInt<N> left = input << bits, right = input >> bits;
+                        Assert.AreEqual((original << bits) & mask, (BigInteger)left);
+                        Assert.AreEqual(original >> bits, (BigInteger)right);
+                        Assert.AreNotSame(input, left);
+                        Assert.AreNotSame(input, right);
+
+                        BigUInt<N> leftInPlace = input.Copy(), rightInPlace = input.Copy();
+                        Assert.AreSame(leftInPlace, BigUInt<N>.LeftShift(leftInPlace, bits, enable_clone: false));
+                        Assert.AreSame(rightInPlace, BigUInt<N>.RightShift(rightInPlace, bits, enable_clone: false));
+                        Assert.AreEqual(left, leftInPlace);
+                        Assert.AreEqual(right, rightInPlace);
+                    }
+                }
+
+                Assert.IsTrue((input << int.MaxValue).IsZero);
+                Assert.IsTrue((input >> int.MaxValue).IsZero);
+                Assert.AreEqual(original, (BigInteger)input);
+            }
+        }
+
+        [TestMethod]
+        public void RoundedShiftsAndLowerMasksPreserveFixedWidthBoundariesTest() {
+            BigUInt<N65> input = BigUInt<N65>.Full;
+            int width = BigUInt<N65>.Bits;
+            BigInteger original = input;
+            foreach (int bits in new[] { 0, 1, 31, 32, 33, 255, 256, 257, width - 1, width, width + 1 }) {
+                BigInteger rounded = bits == 0 ? original : (original + (BigInteger.One << (bits - 1))) >> bits;
+                BigInteger masked = (original >> bits) << bits;
+                Assert.AreEqual(rounded, (BigInteger)BigUInt<N65>.RightRoundShift(input, bits));
+                Assert.AreEqual(masked, (BigInteger)BigUInt<N65>.ZerosetLowerBit(input, (uint)bits));
+                if (bits % 32 == 0) {
+                    Assert.AreEqual(rounded, (BigInteger)BigUInt<N65>.RightRoundBlockShift(input, bits / 32));
+                }
+            }
+            Assert.IsTrue(BigUInt<N65>.RightRoundShift(input, int.MaxValue).IsZero);
+            Assert.IsTrue(BigUInt<N65>.RightRoundBlockShift(input, int.MaxValue).IsZero);
+            Assert.IsTrue(BigUInt<N65>.ZerosetLowerBit(input, uint.MaxValue).IsZero);
+            Assert.IsTrue(input.IsFull);
+        }
+
+        [TestMethod]
+        public void BlockShiftsAgreeWithBigIntegerAtCopyAndOverflowBoundariesTest() {
+            int length = BigUInt<N65>.Length;
+            uint[] limbs = new uint[length];
+            for (int i = 0; i < length; i++) {
+                limbs[i] = (uint)i + 1u;
+            }
+            BigUInt<N65> input = new(limbs, enable_clone: false);
+            BigInteger original = input, mask = (BigInteger.One << BigUInt<N65>.Bits) - 1;
+
+            foreach (int blocks in new[] { 0, 1, 7, 8, 9, 32, length - 1, length, length + 1 }) {
+                int bits = blocks * 32;
+                BigUInt<N65> left = BigUInt<N65>.LeftBlockShift(input, blocks);
+                BigUInt<N65> right = BigUInt<N65>.RightBlockShift(input, blocks);
+                Assert.AreEqual((original << bits) & mask, (BigInteger)left);
+                Assert.AreEqual(original >> bits, (BigInteger)right);
+                Assert.AreEqual(left, input << bits);
+                Assert.AreEqual(right, input >> bits);
+                Assert.AreNotSame(input, left);
+                Assert.AreNotSame(input, right);
+                Assert.AreEqual(original, (BigInteger)input);
+            }
+
+            BigUInt<N65> one = new(1u), zero = BigUInt<N65>.Zero;
+            Assert.AreEqual(BigInteger.One << ((length - 1) * 32), (BigInteger)BigUInt<N65>.LeftBlockShift(one, length - 1, check_overflow: true));
+            Assert.IsTrue(BigUInt<N65>.LeftBlockShift(zero, length, check_overflow: true).IsZero);
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N65>.LeftBlockShift(zero, length + 1, check_overflow: true));
+            Assert.ThrowsExactly<OverflowException>(() => BigUInt<N65>.LeftBlockShift(one, length, check_overflow: true, enable_clone: false));
+            Assert.AreEqual(BigInteger.One, (BigInteger)one);
+        }
+
+        [TestMethod]
+        public void ShiftAndMaskRespectCloneOptionTest() {
+            (string Name, ulong Input, ulong Expected, Func<BigUInt<N4>, bool, BigUInt<N4>> Apply)[] cases = [
+                ("LeftShift", 3u, 24u, (n, clone) => BigUInt<N4>.LeftShift(n, 3, enable_clone: clone)),
+                ("RightShift", 15u, 7u, (n, clone) => BigUInt<N4>.RightShift(n, 1, enable_clone: clone)),
+                ("LeftBlockShift", 3u, 3ul << 32,
+                    (n, clone) => BigUInt<N4>.LeftBlockShift(n, 1, enable_clone: clone)),
+                ("RightBlockShift", (3ul << 32) + 7u, 3u,
+                    (n, clone) => BigUInt<N4>.RightBlockShift(n, 1, enable_clone: clone)),
+                ("RightRoundShift", 15u, 8u, (n, clone) => BigUInt<N4>.RightRoundShift(n, 1, enable_clone: clone)),
+                ("RightRoundBlockShift", (3ul << 32) + (1ul << 31), 4u,
+                    (n, clone) => BigUInt<N4>.RightRoundBlockShift(n, 1, enable_clone: clone)),
+                ("ZerosetLowerBit", 15u, 8u, (n, clone) => BigUInt<N4>.ZerosetLowerBit(n, 3, enable_clone: clone)),
+            ];
+
+            foreach (var test in cases) {
+                BigUInt<N4> input = new(test.Input);
+                BigUInt<N4> expected = new(test.Expected);
+                BigUInt<N4> copy = test.Apply(input, true);
+
+                Assert.AreNotSame(input, copy, test.Name);
+                Assert.AreEqual(expected, copy, test.Name);
+                Assert.AreEqual(new BigUInt<N4>(test.Input), input, test.Name);
+
+                Assert.AreSame(input, test.Apply(input, false), test.Name);
+                Assert.AreEqual(expected, input, test.Name);
+            }
+        }
+
+        [TestMethod]
+        public void CheckedLeftShiftDistinguishesLastFittingBitFromOverflowTest() {
+            BigUInt<N4> input = new(3u);
+            int fittingShift = BigUInt<N4>.Bits - 2;
+
+            Assert.AreEqual(new BigInteger(3) << fittingShift,
+                (BigInteger)BigUInt<N4>.LeftShift(input, fittingShift, check_overflow: true));
+            Assert.ThrowsExactly<OverflowException>(() => {
+                _ = BigUInt<N4>.LeftShift(input, fittingShift + 1, check_overflow: true);
+            });
+            Assert.AreEqual(new BigUInt<N4>(3u), input);
+        }
+
         [TestMethod]
         public void LeftShiftTest() {
             ShiftTests<N4>.LeftShiftTest();

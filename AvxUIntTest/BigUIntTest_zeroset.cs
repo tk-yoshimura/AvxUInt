@@ -1,22 +1,22 @@
 using AvxUInt;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Numerics;
+using System.Runtime.Intrinsics;
 
 namespace AvxUIntTest {
     public static class ZerosetTests<N> where N : struct, IConstant {
         public static void ZerosetTest() {
             uint length = (uint)default(N).Value;
 
-            UInt32[] n1 = BigUInt<N>.Full.Value.ToArray();
+            UInt32[] n1 = [.. BigUInt<N>.Full.Value];
             UIntUtil.Zeroset(n1);
 
-            UInt32[] n2 = BigUInt<N>.Full.Value.ToArray();
+            UInt32[] n2 = [.. BigUInt<N>.Full.Value];
             UIntUtil.Zeroset(n2, 1, length - 1u);
 
-            UInt32[] n3 = BigUInt<N>.Full.Value.ToArray();
+            UInt32[] n3 = [.. BigUInt<N>.Full.Value];
             UIntUtil.Zeroset(n3, 2, 1);
 
-            UInt32[] n4 = BigUInt<N>.Full.Value.ToArray();
+            UInt32[] n4 = [.. BigUInt<N>.Full.Value];
             UIntUtil.Zeroset(n4, 3, 0);
 
             CollectionAssert.AreEqual(new UInt32[length], n1);
@@ -24,11 +24,11 @@ namespace AvxUIntTest {
             CollectionAssert.AreEqual((new UInt32[length]).Select((_, idx) => idx == 2 ? 0u : ~0u).ToArray(), n3);
             CollectionAssert.AreEqual((new UInt32[length]).Select((_) => ~0u).ToArray(), n4);
 
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => {
                 UIntUtil.Zeroset(n2, 1, length);
             });
 
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => {
                 UIntUtil.Zeroset(n2, 2, length - 1);
             });
         }
@@ -50,6 +50,48 @@ namespace AvxUIntTest {
 
     [TestClass]
     public class ZerosetTests {
+        [TestMethod]
+        public void ClearingAndShiftingAnEmptyLimbBufferRespectItsWidthTest() {
+            uint[] empty = [];
+            UIntUtil.Zeroset(empty);
+            UIntUtil.Zeroset(empty, 0, 0);
+            UIntUtil.LeftBlockShift(empty, 0, check_overflow: true);
+            UIntUtil.LeftShift(empty, 1);
+            UIntUtil.RightShift(empty, 1);
+            Assert.AreEqual(0, empty.Length);
+
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UIntUtil.Zeroset(empty, 0, 1));
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.LeftBlockShift(empty, 1, check_overflow: true));
+        }
+
+        [TestMethod]
+        public void ClearingInteriorLimbRangesKeepsTheSurroundingLimbsTest() {
+            foreach (int length in new[] { 0, 1, 7, 8, 9, 15, 16, 17, 31, 32, 33, 127, 128, 255, 256, 511, 512, 513 }) {
+                uint[] limbs = Enumerable.Range(1, length + 4).Select(i => (uint)i).ToArray();
+                uint[] expected = (uint[])limbs.Clone();
+                Array.Clear(expected, 2, length);
+
+                UIntUtil.Zeroset(limbs, 2, (uint)length);
+
+                CollectionAssert.AreEqual(expected, limbs, $"range length {length}");
+            }
+
+            uint[] guard = [7u];
+            UIntUtil.Zeroset(guard, uint.MaxValue, 0);
+            Assert.ThrowsExactly<OverflowException>(() => UIntUtil.Zeroset(guard, uint.MaxValue, 1));
+            Assert.AreEqual(7u, guard[0]);
+        }
+
+        [TestMethod]
+        public void LowerVectorMaskSetsExactlyTheRequestedNumberOfLanesTest() {
+            for (uint count = 0; count <= UIntUtil.MM256UInt32s; count++) {
+                Vector256<uint> mask = UIntUtil.Mask256.Lower(count);
+                for (int lane = 0; lane < Vector256<uint>.Count; lane++) {
+                    Assert.AreEqual(lane < count ? uint.MaxValue : 0u, mask.GetElement(lane), $"count={count}, lane={lane}");
+                }
+            }
+        }
+
         [TestMethod]
         public void ZerosetN8Test() {
             ZerosetTests<N4>.ZerosetTest();
